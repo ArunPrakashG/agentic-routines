@@ -3,13 +3,13 @@
 A cache for your agent's browser work. Repeat tasks replay as one tool call, with no model.
 
 ```
-npx agentic-routines setup
+curl -fsSL https://agenticroutines.arunprakashg.com/install | sh
 ```
 
 That one command connects every browser and agent it finds (30 MCP clients, including Claude Code, Codex, VS Code with Copilot, OpenCode, Cursor, Windsurf, Gemini CLI and Zed; Chrome, Edge, Brave, Vivaldi, Firefox). Then install the extension and open its panel.
 
 ```
-npx agentic-routines doctor
+agentic-routines doctor
 ```
 
 Says what is connected and what is not.

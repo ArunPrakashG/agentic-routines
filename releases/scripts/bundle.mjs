@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { readJson, root, run, sha256, version } from './lib.mjs';
 
 // Move this along with Node's security releases, and say so in the notes.
-const NODE = '22.20.0';
+const NODE = '22.24.0';
 const TARGETS = { 'linux-x64': 'linux-x64', 'linux-arm64': 'linux-arm64', 'darwin-x64': 'darwin-x64', 'darwin-arm64': 'darwin-arm64', 'win-x64': 'win-x64' };
 
 const flag = (name) => {

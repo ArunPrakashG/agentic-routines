@@ -65,7 +65,7 @@ Unknown fields are an error, so a typo does not go unnoticed.
 
 ## The routine files
 
-Each `path` points at a routine file, the same file `npx agentic-routines export <routine>` prints: the notes first, then the steps in a fenced `steps` block. See [Routine format](/docs/routines).
+Each `path` points at a routine file, the same file `agentic-routines export <routine>` prints: the notes first, then the steps in a fenced `steps` block. See [Routine format](/docs/routines).
 
 ## Without a config.routine
 
@@ -79,7 +79,7 @@ If `config.routine` is there but wrong, the repository is not read as either of 
 ## Check it before you push
 
 ```bash
-npx agentic-routines sources check .
+agentic-routines sources check .
 ```
 
 It reads the folder the way a source would and prints every problem with the file, the line and the field:
@@ -104,5 +104,5 @@ Write notes about the routine, not about the agent. Anything that asks the agent
 
 ## Taking it further
 
-- Add the repository: `npx agentic-routines sources add github.com/owner/repository`, then install from the side panel.
+- Add the repository: `agentic-routines sources add github.com/owner/repository`, then install from the side panel.
 - To list a routine in the reviewed [directory](/directory) as well, publish it from the side panel. The directory is free to publish to and install from.

@@ -46,7 +46,7 @@ The publisher's extension sends the routine's Playwright code with it. The direc
 
 ## A GitHub repository
 
-Put routines in a repository and describe them in a `config.routine` file in its root, or as single files under `routines/`. See [Routine repositories](/docs/repositories) for the file and a full example. Anyone can add it with `npx agentic-routines sources add github.com/owner/repository` and install from it in the side panel.
+Put routines in a repository and describe them in a `config.routine` file in its root, or as single files under `routines/`. See [Routine repositories](/docs/repositories) for the file and a full example. Anyone can add it with `agentic-routines sources add github.com/owner/repository` and install from it in the side panel.
 
 Routines from a repository are not reviewed by Agentic Routines. A source can also be a folder on your computer: `sources add` and the side panel take a path as well as a repository. The extension says so, shows every step and the author's notes before installing, and pins the commit it read, so a later commit changes nothing until you look again.
 

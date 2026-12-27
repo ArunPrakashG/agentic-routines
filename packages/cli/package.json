@@ -1,6 +1,6 @@
 {
   "name": "agentic-routines",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "A cache for your agent's browser work. Repeat tasks replay as one tool call, with no model.",
   "license": "MIT",
   "type": "module",
@@ -24,7 +24,7 @@
     "playwright-core": "^1.65.0",
     "quickjs-emscripten-core": "0.31.0",
     "smol-toml": "^1.9.1",
-    "ws": "^8.22.1",
+    "ws": "^8.23.0",
     "yaml": "^2.8.1",
     "zod": "^4.6.7"
   },

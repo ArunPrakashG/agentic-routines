@@ -1,7 +1,7 @@
 # Command line
 
 ```bash
-npx agentic-routines <command>
+agentic-routines <command>
 ```
 
 | Command | What it does |

@@ -4,7 +4,7 @@ The extension's side panel is where you see what agents do, save and run routine
 
 ## First start
 
-The panel shows **Connect your agent** with the command to run once in a terminal, `npx agentic-routines setup`, and a Copy button. Below it, each agent setup found shows as Connected or Waiting. **Done** turns on once the extension reaches the program on your computer. If your agent runs on another computer, open **My agent is on another computer** ([A browser on another computer](remote.md)).
+The panel shows **Connect your agent** with the command to run once in a terminal, `agentic-routines setup`, and a Copy button. Below it, each agent setup found shows as Connected or Waiting. **Done** turns on once the extension reaches the program on your computer. If your agent runs on another computer, open **My agent is on another computer** ([A browser on another computer](remote.md)).
 
 ## Your routines
 

@@ -403,12 +403,12 @@ export function clientStatus(): { ok: boolean; name: string; detail: string; opt
     }
     try {
       const there = existsSync(mine.file) && parseConfig({ ...c, file: () => mine.file }, readFileSync(mine.file, 'utf8')).current !== undefined;
-      lines.push(there ? { ok: true, name: c.label, detail: 'tool server added' } : { ok: false, name: c.label, detail: `tool server missing. Run: npx agentic-routines setup --agent ${c.id}` });
+      lines.push(there ? { ok: true, name: c.label, detail: 'tool server added' } : { ok: false, name: c.label, detail: `tool server missing. Run: agentic-routines setup --agent ${c.id}` });
     } catch (e) {
       lines.push({ ok: false, name: c.label, detail: (e as Error).message });
     }
   }
-  if (others.length) lines.push({ ok: true, name: 'More agents found', detail: `Add with: npx agentic-routines setup --agent ${others.join(' ')}`, optional: true });
+  if (others.length) lines.push({ ok: true, name: 'More agents found', detail: `Add with: agentic-routines setup --agent ${others.join(' ')}`, optional: true });
   return lines;
 }
 

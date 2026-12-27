@@ -81,7 +81,7 @@ kbd { font-family: var(--font-mono); font-size: 11px; padding: 1px 5px; border-r
 .signin-form .input { font-family: var(--font-sans); }
 .onb { padding: 28px 16px; display: flex; flex-direction: column; gap: 20px; }
 .onb p { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
-.cmd { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-1); font-family: var(--font-mono); font-size: 13px; }
+.cmd { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px 8px 14px; overflow-wrap: anywhere; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-1); font-family: var(--font-mono); font-size: 13px; }
 .list { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); }
 .agent { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 14px; }
 .agent + .agent { border-top: 1px solid var(--border); }
