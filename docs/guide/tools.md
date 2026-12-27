@@ -110,7 +110,7 @@ See [Secrets you keep for a site](safety.md#secrets-you-keep-for-a-site).
 
 | Setting | Values | Default |
 |---|---|---|
-| `tabs_where` | `auto` (this window, or a window of its own while another agent is working), `window` (this window), `separate` (a window for agents) | `auto` |
+| `tabs_where` | `auto` (this window, or a window of its own while another agent is working; on Linux a tab of its own, since a new window takes the focus), `window` (this window), `separate` (a window for agents) | `auto` |
 | `grouping` | `session` (a tab group per agent), `shared` (one group for all agents), `none` | `session` |
 | `idle_close_minutes` | `0` (never), `10`, `30`, `60` | `30` |
 | `agent_cursor` | Show the agent's cursor on the page | on |

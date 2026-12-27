@@ -2,7 +2,7 @@
 // loosens a limit: what guards the person lives elsewhere and is not reachable from here.
 
 export interface Settings {
-  /** Where a new agent tab goes. auto: this window, or a window of its own while another agent is working. */
+  /** Where a new agent tab goes. auto: this window, or a window of its own while another agent is working (on Linux a tab, as a new window takes the focus). */
   tabsWhere: 'auto' | 'window' | 'separate';
   grouping: 'session' | 'shared' | 'none';
   /** Minutes before an untouched tab an agent opened closes by itself. 0: never. */

@@ -3,6 +3,7 @@ import type { Send } from '../platform/types';
 import type { FieldState, How, Point } from './dom';
 import { toTab } from './frames';
 import { glideTo, glideWheel, MAX_PACED_TYPING, paced, pause } from './paced';
+import { behindAnother, openBehind, windowsTakeFocus, wouldRaise } from './quiet';
 import { ask, draw, frameOf, sleep } from './tabs';
 
 // Real input. Through a DevTools session a click, a key and typed text reach the page the way a person's do, so a site
@@ -147,17 +148,6 @@ async function drawFrame(send: Send, ref: string) {
   clearInterval(timer);
 }
 
-/**
- * Whether a mouse press would bring the browser in front of the window the user is working in. Chrome asks the window
- * manager to raise its window when a press reaches the tab it shows while another window has focus, and some window
- * managers do (Hyprland, X11 ones). Keys, typed text and presses in a tab behind another ask nothing.
- */
-async function wouldRaise(tabId: number) {
-  const tab = await browser.tabs.get(tabId);
-  if (!tab.active) return false;
-  return !(await browser.windows.get(tab.windowId).catch(() => ({ focused: true }))).focused;
-}
-
 /** Click with the key a person would press on it once focused: Enter on a button or link, Space on a checkbox. */
 async function keyClick(tabId: number, ref: string): Promise<{ done: boolean } | undefined> {
   const key = await ask<'Enter' | ' ' | null>(tabId, { t: 'keyable', ref, quick: await behind(tabId) }).catch(() => null);
@@ -171,11 +161,22 @@ async function keyClick(tabId: number, ref: string): Promise<{ done: boolean } |
 
 /** Click an element for real. Says what was on top of it, if something was. */
 async function realClick(tabId: number, ref: string, how: How): Promise<{ done: boolean; note?: string }> {
-  if (await wouldRaise(tabId)) {
-    // Not a mouse, then. A plain click on what a key clicks gets the key; anything else gets DOM events.
-    const plain = !how.at && !how.spot && !how.mods && (how.button ?? 'left') === 'left' && (how.count ?? 1) === 1;
-    return (plain && (await keyClick(tabId, ref))) || { done: false };
+  // Another tab has to be in front for the press, which someone watching this one sees as a flicker, so what a key can click
+  // gets the key. Not on Linux: a dialog that opens in a tab in front takes the window there, and any click can open one.
+  const plain = !how.at && !how.spot && !how.mods && (how.button ?? 'left') === 'left' && (how.count ?? 1) === 1;
+  if (plain && !(await windowsTakeFocus()) && (await wouldRaise(tabId))) {
+    const r = await keyClick(tabId, ref);
+    if (r?.done) return r;
   }
+  const release = await behindAnother(tabId);
+  try {
+    return await mouseOn(tabId, ref, how);
+  } finally {
+    release();
+  }
+}
+
+async function mouseOn(tabId: number, ref: string, how: How): Promise<{ done: boolean; note?: string }> {
   const a = await aimFor(tabId, ref, 'click', how);
   if (!a.hit) return { done: false, note: a.over ? `“${a.over}” is drawn over it, so a person could not have clicked it; check the page took it.` : undefined };
   return platform.cdp!(tabId, async (send) => {
@@ -209,8 +210,8 @@ async function realDrag(tabId: number, ref: string, how: How) {
   const end = how.toAt ?? (await ask<Point & { off: boolean }>(tabId, { t: 'where', ref: how.toRef!, spot: how.to?.spot }));
   if ('off' in end && end.off) throw new Error('The place to drag to is not on screen from there. Scroll so both ends show first.');
   const to = await toTab(tabId, how.toRef, end);
-  // A press would raise the window over the one the user is in; DOM events do the drag instead.
-  if (!from.hit || (await wouldRaise(tabId))) return false;
+  if (!from.hit) return false;
+  const release = await behindAnother(tabId);
   return platform.cdp!(tabId, async (send) => {
     await drawFrame(send, ref);
     const before = (await browser.tabs.get(tabId)).url;
@@ -225,7 +226,7 @@ async function realDrag(tabId: number, ref: string, how: How) {
     await mouse('mouseReleased', to, { button: 'left', buttons: 0, clickCount: 1 });
     draw(tabId, send);
     return true;
-  });
+  }).finally(release);
 }
 
 const SCROLL_MS = 600;
@@ -340,6 +341,7 @@ export async function perform(tabId: number, ref: string | undefined, action: st
   if (action === 'set') return setField(tabId, ref!, value ?? '');
   if (action === 'drag' && frameOf(ref) !== frameOf(how.toRef)) throw new Error('Both ends of a drag have to be in one frame.');
   let note: string | undefined;
+  if (action === 'click' || action === 'press') await openBehind(tabId, frameOf(ref));
   if (platform.cdp) {
     try {
       if (action === 'click' && ref) {
