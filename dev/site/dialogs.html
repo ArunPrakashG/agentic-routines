@@ -8,6 +8,9 @@
 <a id="pop" href="dialogs.html?popup" target="_blank">Open another</a>
 <button id="tab">Open by script</button>
 <button id="onward">Open, then send on</button>
+<button id="empty">Open empty, then send on</button>
+<button id="written">Open empty, then write</button>
+<button id="made">Open empty, then a made file</button>
 <button id="win">Open a small window</button>
 <p id="out">nothing</p>
 <script>
@@ -17,6 +20,9 @@
   document.getElementById('pr').onclick = () => say(`prompt ${prompt('What name?', 'someone')}`);
   document.getElementById('tab').onclick = () => say(window.open('dialogs.html?bytab') ? 'tab opened' : 'tab blocked');
   document.getElementById('onward').onclick = () => { const w = open('dialogs.html?first', '_blank'); setTimeout(() => { w.location.href = 'dialogs.html?senton'; }, 300); };
+  document.getElementById('empty').onclick = () => { const w = open('about:blank', '_blank', null); w.opener = null; setTimeout(() => { w.location = 'dialogs.html?fromempty'; }, 300); };
+  document.getElementById('written').onclick = () => { const w = open(); w.document.write('<title>written by the page</title>Receipt'); w.document.close(); };
+  document.getElementById('made').onclick = () => { const w = open('', '_blank'); w.location.href = URL.createObjectURL(new Blob(['<title>made by the page</title>File'], { type: 'text/html' })); };
   document.getElementById('win').onclick = () => say(window.open('dialogs.html?bywin', 'small', 'width=420,height=360') ? 'window opened' : 'window blocked');
   document.getElementById('dirty').onclick = () => {
     addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
