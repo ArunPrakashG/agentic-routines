@@ -25,7 +25,6 @@ const sample = `<em>---
 <b>params:</b>
   <mark>version_name</mark>: { type: string }
   <mark>bundle</mark>: { type: file }
-<b>pauses:</b> [6]
 <em>---</em>
 `;
 const prompt = `Set up Agentic Routines on this machine: github.com/ArunPrakashG/agentic-routines
@@ -102,16 +101,16 @@ const ld = {
  <p class="fine">Medians of 3 to 5 runs with Claude Sonnet 5.5, at list prices. The store console is a replica, and the YouTube runs by hand used Claude in Chrome. Saving a routine costs about 2.3 runs by hand, once, so it pays on long chores you repeat. A one-step lookup costs more as a routine. <a href={`${REPO}/tree/main/dev/bench`}>Run the benchmark yourself</a></p>
 </div></section>
 
-<section class="sec pause"><div class="w two">
- <div class="win" role="img" aria-label="A replay in the side panel, paused before the step that clicks Start rollout. It asks whether to continue or stop.">
+<section class="sec change"><div class="w two">
+ <div class="win" role="img" aria-label="A replay in the side panel. The page now says Continue where step 4 clicks Next. The agent picked the new button, and the last two steps are still to come.">
   <div class="addr">play.google.com/console</div>
-  <div class="scene"><div class="page"><strong>Internal testing release</strong><div class="fld">Release name<span>2.15.0 (215)</span></div><div class="fld">Release notes<span>Dark mode for the reader.</span></div><div class="go">Start rollout</div></div>
-  <div class="side"><ol>{['open release page', 'upload bundle', 'type release name', 'click Next', 'click Save'].map((s) => <li><svg viewBox="0 0 16 20" fill="none" stroke="#3530E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 3.5 3.5L13 7"/></svg>{s}</li>)}<li><svg viewBox="0 0 16 20" fill="none" stroke="#8A5300" stroke-width="2.4" stroke-linecap="round"><path d="M5 6v8M11 6v8"/></svg>click Start rollout</li></ol>
-  <div class="ask"><b>Paused before step 6</b><br>Nothing has been sent yet.<div><span>Continue</span><span>Stop</span></div></div></div></div>
+  <div class="scene"><div class="page"><strong>Internal testing release</strong><div class="fld">Release name<span>2.15.0 (215)</span></div><div class="fld">Release notes<span>Dark mode for the reader.</span></div><div class="go">Continue</div></div>
+  <div class="side"><ol>{['open release page', 'upload bundle', 'type release name'].map((s) => <li><svg viewBox="0 0 16 20" fill="none" stroke="#3530E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 3.5 3.5L13 7"/></svg>{s}</li>)}<li class="at"><svg viewBox="0 0 16 20" fill="none" stroke="#8A5300" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v6M8 15v.01"/></svg>click Next</li>{['click Save', 'click Start rollout'].map((s) => <li class="later"><svg viewBox="0 0 16 20" fill="none" stroke="#8A8BA6" stroke-width="2" stroke-linecap="round"><path d="M8 10v.01"/></svg>{s}</li>)}</ol>
+  <div class="ask"><b>“Next” is now “Continue”</b><br>Your agent picked the new button. The routine keeps the fix.</div></div></div>
  </div>
- <div><h2>It waits for you before it publishes, pays or deletes.</h2>
+ <div><h2>When a page changes, your agent fixes only that step.</h2>
   <div class="facts">
-   <div><h3>The page changed?</h3><p>Your agent fixes that one step, and the routine keeps the fix.</p></div>
+   <div><h3>It runs every step you saved.</h3><p>Since version 0.3.6 a replay does not stop before it publishes, pays or deletes. Save only what you would let run by itself.</p></div>
    <div><h3>Passwords are never recorded.</h3><p>Your agent only sees a placeholder.</p></div>
    <div><h3>A routine stays on its own site.</h3><p>A step that leads anywhere else stops the replay.</p></div>
   </div></div>

@@ -50,7 +50,7 @@ Transform and opacity only. Reduced motion shows the final frame.
 | SiteMobile | Same page at 375 px |
 | Directory | Published routines by owner, with a detail pane showing When to use and `routine_install` |
 | Profile | Signed-in owner view: a fix proposal waiting for review, published routines |
-| SiteFold | Home page v3, desktop: the printed run folds into one call, measured tasks to compare, the pause, the file, install. Light and dark (Dark tweak) |
+| SiteFold | Home page v3, desktop: the printed run folds into one call, measured tasks to compare, the pause, the file, install. Light and dark (Dark tweak). The live page shows a changed step where the pause is: replays have not paused since 0.3.6 |
 | SiteFoldMobile | Same page at 375 px |
 
 ## Surfaces
