@@ -195,6 +195,33 @@ await stays('its click', async () => {
   return callOn(other, 'click', { ref: refFor(p, /“Count me”/) });
 });
 await stays('a guide it shows', () => callOn(other, 'guide', { steps: [{ text: 'Count yourself in.' }], wait_seconds: 5 }), (r) => /still up/.test(r.text));
+await stays('reading the tab it is on, which is refused', () => callOn(other, 'read_page'), (r) => /a guide is up/.test(r.text));
+await stays('closing the tab with the guide up', () => callOn(other, 'close_tab'));
+{
+  const front = await callOn(other, 'navigate', { url: `${SITE}/trusted.html?again`, new_tab: true });
+  const ref = refFor((await callOn(other, 'read_page')).text, /“Count me”/);
+  await stays('a guide that points at a button', () => callOn(other, 'guide', { steps: [{ text: 'Count yourself in.', ref }], wait_seconds: 5 }), (r) => !front.error && /still up/.test(r.text));
+  await stays('and closing that tab', () => callOn(other, 'close_tab'));
+}
+{
+  // The same from a terminal, where every command is a connection of its own.
+  const cli = async (...a) => {
+    try {
+      return { text: execFileSync(process.execPath, [`${CLI}/dist/index.js`, ...a, '--session', 'hand'], { encoding: 'utf8', env: { HOME: DIR, PATH: process.env.PATH, AGENTIC_ROUTINES_HOME: process.env.AGENTIC_ROUTINES_HOME }, stdio: ['ignore', 'pipe', 'pipe'] }), error: false };
+    } catch (e) {
+      return { text: `${e.stdout}${e.stderr}`, error: true };
+    }
+  };
+  await stays('a page opened from a terminal', () => cli('navigate', `${SITE}/trusted.html?terminal`));
+  const ref = refFor((await cli('read_page')).text, /“Count me”/);
+  await stays('a guide from a terminal, and the command ending', async () => {
+    const r = await cli('guide', '--steps', JSON.stringify([{ text: 'Count yourself in.', ref }]), '--wait_seconds', '5');
+    await sleep(1500);
+    return r;
+  }, (r) => /still up/.test(r.text));
+  await stays('the next command', () => cli('read_page'), (r) => /a guide is up/.test(r.text));
+  await stays('and closing the tab', () => cli('close_tab'));
+}
 await stays('the second agent leaving', async () => (await other.close(), { error: false }));
 const file = join(DIR, 'note.txt');
 writeFileSync(file, 'x');
