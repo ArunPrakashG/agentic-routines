@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'tsup';
 
-const shared = { target: 'node20', platform: 'node', banner: { js: '#!/usr/bin/env node' } } as const;
+const shared = { target: 'node22', platform: 'node', banner: { js: '#!/usr/bin/env node' } } as const;
 
 // The public half of the release key: a copy only updates itself from what that key signed.
 const keyFile = resolve(__dirname, '../../releases/update-key.pub');

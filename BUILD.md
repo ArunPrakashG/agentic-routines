@@ -1,6 +1,6 @@
 # Building the extension from source
 
-For store reviewers. Needs Node 20 or newer and pnpm 10.
+For store reviewers. Needs Node 22.23.4 or newer and pnpm 12.
 
 ```
 pnpm install --frozen-lockfile

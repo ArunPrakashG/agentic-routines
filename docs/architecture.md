@@ -27,7 +27,7 @@ A routine is a skill for the browser. It is a folder with a `ROUTINE.md` that te
 | Part | Job | Stack |
 |---|---|---|
 | Extension | Drives the browser for agents, records every run, replays routines, runs the page checks, side panel UI, sign-in | TypeScript, WXT (one codebase, builds MV3 for Chrome/Edge and Firefox), Preact |
-| `agentic-routines` npm package | `mcp` mode for agents, `host` mode for native messaging, `setup` to write agent configs and register the host with each browser | TypeScript, Node 20, `@modelcontextprotocol/sdk` |
+| `agentic-routines` npm package | `mcp` mode for agents, `host` mode for native messaging, `setup` to write agent configs and register the host with each browser | TypeScript, Node 22, `@modelcontextprotocol/sdk` |
 | `core` package | Routine format, compiler (drop navigation, find params, mark pauses), locator matching, shared by extension and package | TypeScript |
 | Directory API | Accounts, sync, publish, versions, search, install counts, reports | Go service on Postgres and Redis, behind Caddy and Cloudflare |
 | Site and docs | Marketing page, documentation, routine directory, user profiles, privacy page | Astro, static, served from its own container on the same host as the API, reading the same API |

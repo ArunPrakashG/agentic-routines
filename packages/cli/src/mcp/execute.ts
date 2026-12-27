@@ -30,7 +30,7 @@ export function watched(file: URL, data: unknown, timeoutMs: number, sliceMs = S
       else if ('did' in m) did.push(m.did);
       else end(m.result);
     });
-    worker.on('error', (e) => end((e as NodeJS.ErrnoException).code === 'ERR_WORKER_OUT_OF_MEMORY' ? 'Stopped: the code used too much memory.' : `It could not run: ${e.message}`));
+    worker.on('error', (e: NodeJS.ErrnoException) => end(e.code === 'ERR_WORKER_OUT_OF_MEMORY' ? 'Stopped: the code used too much memory.' : `It could not run: ${e.message}`));
     worker.on('exit', () => end('It ended without an answer.'));
   });
 }

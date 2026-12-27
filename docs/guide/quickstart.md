@@ -21,7 +21,7 @@ A copy made this way updates itself. A hand-loaded extension does not: download 
 
 ## Route 2: build it from the repository
 
-You need Node 20 or newer and [pnpm](https://pnpm.io/installation).
+You need Node 22.23.4 or newer and [pnpm](https://pnpm.io/installation).
 
 ```bash
 git clone https://github.com/ArunPrakashG/agentic-routines.git

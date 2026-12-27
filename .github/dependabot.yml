@@ -4,11 +4,27 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
   - package-ecosystem: gomod
     directory: /apps/api
     schedule:
       interval: weekly
+    groups:
+      api:
+        patterns: ['*']
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule:
+      interval: weekly
+  # Small updates come in one pull request. A major version gets its own, as it can need changes here.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    groups:
+      npm:
+        patterns: ['*']
+        update-types: [minor, patch]
