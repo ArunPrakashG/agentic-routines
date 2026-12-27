@@ -3,18 +3,18 @@
 Start with:
 
 ```bash
-npx agentic-routines doctor
+agentic-routines doctor
 ```
 
 It lists the browsers and agents that are connected, whether your agent has been told to use Agentic Routines for the browser, and what is still missing.
 
 ## The agent has no browser tools
 
-Restart the agent after `setup`. It loads its tools when it starts. If `doctor` shows the agent as missing, run `npx agentic-routines setup` again and pick it.
+Restart the agent after `setup`. It loads its tools when it starts. If `doctor` shows the agent as missing, run `agentic-routines setup` again and pick it.
 
 ## The extension is not connected
 
-Reload the extension, then restart the browser if `doctor` still says the host is not connected. A store build has its own extension id, and the companion refuses ids it does not know, so an extension from a store that is not in this version's list will not connect: update with `npx agentic-routines update`.
+Reload the extension, then restart the browser if `doctor` still says the host is not connected. A store build has its own extension id, and the companion refuses ids it does not know, so an extension from a store that is not in this version's list will not connect: update with `agentic-routines update`.
 
 ## A debugging bar appears at the top of the window
 
@@ -35,8 +35,8 @@ It stops at a step that cannot be undone, and waits for you or your agent to app
 ## See what an agent did
 
 ```bash
-npx agentic-routines debug on     # record every tool call, without typed text or secrets
-npx agentic-routines logs -f      # follow it; --errors shows only failures
+agentic-routines debug on     # record every tool call, without typed text or secrets
+agentic-routines logs -f      # follow it; --errors shows only failures
 ```
 
 Turn it off with `debug off`.
@@ -44,7 +44,7 @@ Turn it off with `debug off`.
 ## Take it all back out
 
 ```bash
-npx agentic-routines setup --remove
+agentic-routines setup --remove
 ```
 
 This removes the tool server, the guidance, the plugin, the hook and the native host. Remove the extension from the browser's extensions page. Routines you saved stay in `~/.agentic-routines` until you delete that folder.

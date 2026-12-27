@@ -766,7 +766,8 @@ function InstallGit({ card }: { card: GitCard }) {
 
 function Onboarding({ s, onDone }: { s: PanelState; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
-  const cmd = 'npx agentic-routines setup';
+  const site = 'https://agenticroutines.arunprakashg.com';
+  const cmd = /Win/.test(navigator.platform) ? `irm ${site}/install.ps1 | iex` : `curl -fsSL ${site}/install | sh`;
   return (
     <div class="panel">
       <header class="bar">

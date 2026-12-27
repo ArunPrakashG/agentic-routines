@@ -245,7 +245,7 @@ export async function hello() {
 
 function ask<T>(kind: Kind, method: string, params?: unknown): Promise<T> {
   const wire = wires[kind];
-  if (!wire) return Promise.reject(new Error('Run `npx agentic-routines setup` to connect this browser, or connect to your agent on another computer in Settings.'));
+  if (!wire) return Promise.reject(new Error('Run `agentic-routines setup` to connect this browser, or connect to your agent on another computer in Settings.'));
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
     waiting.set(id, { kind, resolve: resolve as (v: unknown) => void, reject });

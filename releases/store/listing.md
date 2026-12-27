@@ -32,7 +32,7 @@ It is made for agents, not people. You do not record or manage anything: your ag
 - Your agent can run on another computer of yours. That computer needs your agent, and this one only the extension. You connect them in Settings, with an address and a one-time code.
 - Free and open source.
 
-Needs one free command to connect your browser and your agent: `npx agentic-routines setup`.
+Needs one free command to connect your browser and your agent: `curl -fsSL https://agenticroutines.arunprakashg.com/install | sh`.
 
 ## Category
 
@@ -51,7 +51,7 @@ Developer Tools
 
 The extension needs its companion program to do anything useful, and that is what a coding agent talks to.
 
-1. `npx agentic-routines setup` registers the companion for every browser found.
+1. `curl -fsSL https://agenticroutines.arunprakashg.com/install | sh` registers the companion for every browser found.
 2. Open the Agentic Routines side panel from the toolbar button. It shows "Connected" once the companion is running.
 3. To see it work without an agent, press Alt+Shift+R on any page, click and type, press it again, then save the run in the panel and replay it. This is only for trying it out: in use, the agent records and saves.
 

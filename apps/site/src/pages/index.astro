@@ -28,17 +28,15 @@ const open = [
   { h: 'Routines are plain files', p: 'Markdown you can read and diff. Keep them on your computer, or in your project’s repository so the team reviews them in pull requests and every agent started there finds them.' },
   { h: 'Built in the open', p: 'Issues, releases and the benchmark are on GitHub. Bug reports and pull requests are welcome.' },
 ];
-// Direct store entries go in here once the listings are live; until then each opens the store's search.
 const stores = [
-  { id: 'chrome', name: 'Chrome', store: 'the Chrome Web Store', href: 'https://chromewebstore.google.com/search/agentic%20routines' },
-  { id: 'edge', name: 'Edge', store: 'Microsoft Edge Add-ons', href: 'https://microsoftedge.microsoft.com/addons/search/agentic%20routines' },
-  { id: 'firefox', name: 'Firefox', store: 'Firefox Add-ons', href: 'https://addons.mozilla.org/firefox/search/?q=agentic+routines' },
+  { id: 'chrome', name: 'Chrome', store: 'the Chrome Web Store', href: 'https://chromewebstore.google.com/detail/fnmcocjmifdfgeenaoadjcopjkflcnnc' },
 ];
 const prompt = `Set up Agentic Routines (open source, github.com/ArunPrakashG/agentic-routines) on this machine.
-1. Run "npx agentic-routines setup". If I use pnpm, bun or yarn, run it with "pnpm dlx", "bunx" or "yarn dlx" instead.
-2. Run "npx agentic-routines doctor" and tell me which agents and browsers are connected and what is still missing.
-3. If my browser has no extension yet, tell me which store to get it from: Chrome Web Store, Microsoft Edge Add-ons or Firefox Add-ons. Do not install anything else.
-4. Tell me to restart this agent so it loads the browser tools.`;
+1. On macOS or Linux run "curl -fsSL https://agenticroutines.arunprakashg.com/install | sh". On Windows run "irm https://agenticroutines.arunprakashg.com/install.ps1 | iex" in PowerShell.
+2. Run "agentic-routines setup --yes" to connect the agents and browsers you find. If the command is not found, it is in ~/.local/bin.
+3. Run "agentic-routines doctor" and tell me what is connected and what is still missing.
+4. If my browser has no extension yet, send me to agenticroutines.arunprakashg.com/#install. Do not install anything else.
+5. Tell me to restart this agent so it loads the browser tools.`;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -79,7 +77,7 @@ const check = '<path d="M20 6 9 17l-5-5"/>';
         </div>
         <pre id="setup-prompt">{prompt}</pre>
         <div class="setup-f">
-          <span>Or run <code>npx agentic-routines setup</code></span>
+          <span>Or <a href="#install">set it up yourself</a></span>
           <button type="button" class="btn btn-primary btn-lg" id="copy-prompt" data-label="Copy">Copy</button>
         </div>
       </div>
@@ -232,16 +230,17 @@ params:
               </a>
             ))}
           </div>
-          <p>Brave, Arc and Opera use the Chrome version. Or load it from a <a href={`${REPO}/releases/latest`} target="_blank" rel="noopener">release</a> or a build of the repository: <a href="/docs/quickstart">Try it now</a>.</p>
+          <p>Edge, Brave, Arc and Opera can use the Chrome version too. For Firefox, load it from a <a href={`${REPO}/releases/latest`} target="_blank" rel="noopener">release</a>: <a href="/docs/quickstart">how to</a>.</p>
         </li>
         <li class="card">
           <span class="n mono">2</span>
           <h3>Connect your agents</h3>
-          <pre class="term" aria-label="Terminal"><span class="dim">$</span> npx agentic-routines setup
+          <pre class="term" aria-label="Terminal"><span class="dim">$</span> curl -fsSL https://agenticroutines.arunprakashg.com/install | sh
 <span class="ok">✓</span> Claude Code  <span class="dim">~/.claude.json</span>
 <span class="ok">✓</span> Codex        <span class="dim">~/.codex/config.toml</span>
 <span class="ok">✓</span> Chrome       <span class="dim">extension connected</span></pre>
-          <p>pnpm dlx, bunx and yarn dlx work too. <code>doctor</code> says what is still missing.</p>
+          <p>On Windows, in PowerShell: <code>irm https://agenticroutines.arunprakashg.com/install.ps1 | iex</code></p>
+          <p><code>agentic-routines doctor</code> says what is still missing.</p>
         </li>
       </ol>
     </div>
@@ -280,7 +279,9 @@ params:
   .card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-1); min-width: 0; }
   .n { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; }
   .code, .term { margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font: 400 12px/20px var(--font-mono); color: var(--text-1); white-space: pre; overflow-x: auto; }
-  .term { font-size: 13px; line-height: 22px; }
+  .term { font-size: 13px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .setup-f a { color: var(--text-1); }
+  .card code { overflow-wrap: anywhere; }
   .dim { color: var(--text-3); }
   .tag { background: var(--accent-soft); color: var(--accent-ink); border-radius: 4px; padding: 1px 6px; }
   .code .fn, .term .ok { color: var(--accent-ink); }

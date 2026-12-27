@@ -10,7 +10,7 @@ A routine is a skill for the browser: a folder with notes that tell an agent whe
 
 Your own routines live under a local owner. Installed ones live under their owner's handle, or `gh_<owner>` when they came from a Git repository.
 
-A routine can also live in a project's own repository, in `.agentic-routines/routines/`, so Git tracks it and the team reviews it in pull requests. `npx agentic-routines project add <routine>` copies one there. See [Project routines](project.md).
+A routine can also live in a project's own repository, in `.agentic-routines/routines/`, so Git tracks it and the team reviews it in pull requests. `agentic-routines project add <routine>` copies one there. See [Project routines](project.md).
 
 ## ROUTINE.md
 
@@ -99,7 +99,7 @@ Agents should not reach for Playwright on a page they have not seen. It needs to
 A routine can live in a GitHub repository as one file: the notes first, then the steps in a fenced `steps` block. A `config.routine` in the repository root lists the files and says what each is for ([Routine repositories](/docs/repositories)); without one, the files go under `routines/`. Export one from your machine:
 
 ```bash
-npx agentic-routines export play-release > routines/play-release.md
+agentic-routines export play-release > routines/play-release.md
 ```
 
 The same checks that people run on install run here first, so a problem is found before you commit. See [Sharing](/docs/sharing).
