@@ -153,7 +153,7 @@ Inside the larger ones:
 
 ## Development
 
-You need Node 20 or newer and pnpm.
+You need Node 22.23.4 or newer and pnpm.
 
 ```bash
 pnpm install

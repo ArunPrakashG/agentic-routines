@@ -164,7 +164,7 @@ function Review({ onCount }: { onCount: (n: number) => void }) {
         <div class="ad-q" role="list">
           {shown.length === 0 && <div class="ad-empty">{filter === 'rejected' ? 'Nothing rejected yet.' : 'Nothing waiting. New submissions show up here.'}</div>}
           {shown.map((x) => (
-            <button key={x.id} class="q" type="button" role="listitem" aria-current={x.id === open} onClick={() => setOpen(x.id)}>
+            <div key={x.id} role="listitem"><button class="q" type="button" aria-current={x.id === open} onClick={() => setOpen(x.id)}>
               <span class="q-top">
                 <span class="q-name mono"><span>{x.owner}/</span>{x.name}</span>
                 <span class="tag">{x.live_version === null ? 'New' : `Update v${x.version}`}</span>
@@ -176,7 +176,7 @@ function Review({ onCount }: { onCount: (n: number) => void }) {
                 {x.status === 'pending' && x.tags.map((t) => <span key={t.id} class={`tag ${t.level === 'fail' ? 'bad' : 'warn'}`}>{t.tag}</span>)}
                 {x.status === 'pending' && x.tags.length === 0 && <span class="tag ok">Clean</span>}
               </span>
-            </button>
+            </button></div>
           ))}
         </div>
         <span class="dim" style="font-size:12px;color:var(--text-3)"><kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> approve · <kbd>R</kbd> reject</span>

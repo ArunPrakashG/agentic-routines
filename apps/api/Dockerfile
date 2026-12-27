@@ -6,7 +6,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/api .
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/api /usr/local/bin/api
 # The container is limited to 128 MB; Go starts collecting before it gets there.
 ENV PORT=8080 GOMEMLIMIT=96MiB
