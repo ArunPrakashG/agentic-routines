@@ -230,7 +230,7 @@ let meterParam;
   const id = draftOf(d.text);
   const name = paramOf(d.text);
   check(/Test passed/.test((await call('routine_test', { draft_id: id, params: { [name]: 'Figs' } })).text), 'the routine tests');
-  check(/pauses before step/.test((await call('routine_save', { draft_id: id })).text), 'the routine pauses before publishing');
+  check(/runs? without asking/.test((await call('routine_save', { draft_id: id })).text), 'the routine names the step that publishes');
 
   // The person is reading something else, with the panel open beside it.
   const panel = await (await fetch(`${CDP}/json/new?chrome-extension://fafmcnlaedchfncjiimcndjlfphdfkdo/sidepanel.html`, { method: 'PUT' })).json();

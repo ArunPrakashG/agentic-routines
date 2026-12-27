@@ -197,7 +197,7 @@ check(!/Rollout started/.test(await call('read_page', { filter: 'all' })), 'and 
 t = await call('routine_save', { draft_id: id });
 log(t);
 check(/Saved acme-release v1/.test(t), 'routine saved');
-check(/pauses before step/.test(t), 'rollout step pauses');
+check(/runs? without asking/.test(t), 'the save names the rollout step');
 check(/Starts at .*release\.html/.test(t), 'save result names the start address');
 for (let i = 0; i < 20 && !toolsChanged; i++) await sleep(150);
 const tools = (await client.listTools()).tools;
@@ -486,7 +486,7 @@ const closeNew = async (before) => {
   const modalHint = edits.find((e) => e.op === 'navigate' && e.from === stepNo(t, /click “Go to overview”/));
   check(prefix && /track\.html\?t=internal/.test(prefix.url), 'hint: open the track page directly');
   check(modalHint && /history\.html$/.test(modalHint.url) && modalHint.to === modalHint.from + 1, 'hint: the dialog answer and the click-through become one address');
-  check(/Step \d+ “Publish to track” submits/.test(t), 'hint: the publish step keeps its pause');
+  check(/Step \d+ “Publish to track” submits/.test(t), 'hint: the publish step stays');
 
   // The extension says no, whatever the agent asks.
   const publish = stepNo(t, /click “Publish to track”/);
@@ -494,7 +494,7 @@ const closeNew = async (before) => {
   let r = await tryCall('routine_edit', { draft_id: id, ops: [{ op: 'remove', steps: [publish] }] });
   check(r.error && /submits, publishes, pays or deletes/.test(r.text), 'a step that publishes cannot be removed');
   r = await tryCall('routine_edit', { draft_id: id, ops: [{ op: 'pause', step: publish, on: false }] });
-  check(r.error && /pause cannot be switched off/.test(r.text), 'and its pause cannot be switched off');
+  check(r.error && /test always skips it/.test(r.text), 'and a test always skips it');
   r = await tryCall('routine_edit', { draft_id: id, ops: [{ op: 'navigate', from: 1, to: 2, url: 'https://evil.example/track' }] });
   check(r.error && /not on 127\.0\.0\.1/.test(r.text), 'an address on another site is refused');
   r = await tryCall('routine_edit', { draft_id: id, ops: [{ op: 'navigate', from: modalHint.from, to: modalHint.to, url: `${SITE}/${sid}` }] });

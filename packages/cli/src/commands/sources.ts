@@ -31,7 +31,7 @@ export async function runSources(args: string[]): Promise<void> {
   }
   if (cmd === 'add') {
     const s = await sources.add(address);
-    console.log(`Added ${s.id}. Nothing from it is installed until you click Install in the side panel.`);
+    console.log(`Added ${s.id}. Nothing from it is installed until you, or your agent when you ask it to, install a routine.`);
     return;
   }
   const id = address === 'directory' ? 'directory' : (await sources.find(address))?.id;

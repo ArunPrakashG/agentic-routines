@@ -22,7 +22,7 @@ agentic-routines <command>
 | `marks on` / `marks off` | Draws what an agent just clicked or typed into on every screenshot it takes: a numbered box with a label. Handy for QA, as the picture shows what was touched. It adds no tool call and no tokens. An agent can also pass `ref` and `note` to `screenshot` to point at any element with a box, a label and an arrow, whether marks are on or not. With the action log on, pictures are also kept in `~/.agentic-routines/logs/shots`. `AGENTIC_ROUTINES_MARK=1` in an agent's environment does the same for that agent. |
 | `logs [-f]` | Reads the action log. `-f` follows it, `-n 100` shows more lines, `--errors` shows only failures and `--raw` prints the JSON. Each tool call is followed by the calls it made to the browser, so a failure can be traced to the step. |
 | `sources` | Lists the places routines can come from. |
-| `sources add <address>` | Adds a GitHub repository, such as `github.com/owner/repository`, or a folder on this computer, such as `~/team-routines`. Nothing is installed until you click Install in the side panel. |
+| `sources add <address>` | Adds a GitHub repository, such as `github.com/owner/repository`, or a folder on this computer, such as `~/team-routines`. Nothing is installed until you install a routine from it, or ask your agent to. |
 | `sources check <folder>` | Reads a folder the way a source would and prints every problem in its `config.routine`, with the file, line and field. Run it before you push a [routine repository](/docs/repositories). |
 | `sources remove <address>` | Removes a source. |
 | `project` | Shows the routines this repository shares in `.agentic-routines`, and whether each is installed on this computer. See [Project routines](project.md). |

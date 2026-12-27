@@ -785,7 +785,7 @@ async function drive(s: ReplayState, choiceRef?: string): Promise<ReturnType<typ
         // A test never performs a step that pauses, and never approves one. What follows is still checked.
         if (step.action === 'dialog' && dialogOn(s.tabId)) await answerDialog(s.tabId, false);
         if (!s.skipped.includes(step.n)) s.skipped.push(step.n);
-        s.trace.push(`${step.n}. skipped “${step.label}”, it pauses in a real run`);
+        s.trace.push(`${step.n}. skipped “${step.label}”, a test does not submit, publish, pay or delete`);
         await advance(s);
         notify(s);
         continue;

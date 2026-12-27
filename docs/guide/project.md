@@ -27,7 +27,7 @@ Start an agent in the repository, as usual. The Agentic Routines server notices 
 1. lists it as a source (shown as "Project" in the side panel), and
 2. tells the agent which routines the project has and which are not installed on your computer yet.
 
-Nothing is installed by this. A routine from a repository is text somebody else wrote, and it acts in your signed-in browser. So you read its steps in the side panel and click Install, once per routine. When the file changes after you installed it, the routine shows as changed and needs a new install. `agentic-routines project` shows the state of each one:
+Nothing is installed by this. A routine from a repository is text somebody else wrote, and it acts in your signed-in browser. So read its steps first, then install it from the side panel or ask your agent to, once per routine. When the file changes after you installed it, the routine shows as changed and needs a new install. `agentic-routines project` shows the state of each one:
 
 | State | Meaning |
 |---|---|

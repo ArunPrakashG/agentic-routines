@@ -18,7 +18,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/replay-dark.webp">
-    <img src="docs/images/replay-light.webp" width="860" alt="A routine replaying in a browser. The page has a glow along its edges and a cursor moving to each field. The side panel on the right counts the steps as they finish and ends by pausing before the last one.">
+    <img src="docs/images/replay-light.webp" width="860" alt="A routine replaying in a browser. The page has a glow along its edges and a cursor moving to each field. The side panel on the right counts the steps as they finish.">
   </picture>
 </p>
 
@@ -30,8 +30,8 @@ Coding agents such as Claude Code drive the browser one step at a time: read the
 - **Refine.** After a task the agent can turn the run into a routine. Values it typed become parameters, and a direct address can replace a click-through. The agent proposes, edits and tests a draft before anything is saved.
 - **Replay.** A saved routine shows up as one tool, `rt_<name>`. Calling it replays the steps without a model, and the result is a few lines of text, not page snapshots.
 - **Check.** Before each step the replay compares the page structure, then the element, then a screenshot crop. When a step has changed, the agent is handed the page to pick the right element, and the fix is saved.
-- **Pause.** A replay stops before a step that cannot be undone, such as publishing, paying or deleting, and waits for you or your agent to approve it.
-- **Repeat.** A routine can run its steps for every value in a list or every row on a page, and skip steps that only sometimes apply, such as a notice. A pause still pauses on every pass.
+- **Finish.** A replay runs every step without asking, including one that publishes, pays or deletes. The routine's description names those steps to your agent, and a test of a draft never performs them.
+- **Repeat.** A routine can run its steps for every value in a list or every row on a page, and skip steps that only sometimes apply, such as a notice.
 - **Share.** Install a routine someone else maintains, from the directory or a Git repository, and your agent skips the recording.
 
 On the long release form in the benchmark in [`dev/bench`](dev/bench), a replay took about 28 seconds and $0.09 against 57 seconds and $0.29 for the agent doing it by hand with the same browser tools (median of 3 runs on a cloud machine). The method, every number and where it does not pay are in [Benchmarks](docs/guide/benchmarks.md). Results depend on the site and the model.
@@ -41,7 +41,7 @@ Length decides whether it pays. A one-step lookup on GitHub used about 70% more 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/steps-dark.webp">
-    <img src="docs/images/steps-light.webp" width="800" alt="Three screens of the side panel. Record: a run by Claude Code waiting to be saved. Refine: the Save screen, with the typed values as parameters and the click-through replaced by one address. Replay: a pause before the step that starts the rollout.">
+    <img src="docs/images/steps-light.webp" width="800" alt="Three screens of the side panel. Record: a run by Claude Code waiting to be saved. Refine: the Save screen, with the typed values as parameters and the click-through replaced by one address. Replay: a finished run.">
   </picture>
 </p>
 
@@ -68,7 +68,7 @@ More in [Getting started](docs/guide/getting-started.md).
 - When the agent opens a page, `navigate` lists the saved routines for that site.
 - Each routine has a description that says what it does and when to use it, written when it was saved. That text is the tool description the agent sees, so it can choose the right one.
 - `routines_list` and `routine_describe` show everything saved. `routines_search` also looks in the directory and in repositories you added.
-- A replay ends as done, paused or needing a choice. The agent continues a paused replay with `routine_resume`.
+- A replay ends as done, failed or needing a choice, when a step changed. The agent picks the right element with `routine_resume` and the replay goes on.
 
 `setup` also tells each agent to use Agentic Routines for all browser work and to try a saved routine first. Add `--exclusive` to turn off other browser tools, and `--remove` takes it all back out ([How agents choose](docs/guide/agents.md)). For Claude Code alone, the plugin installs with `/plugin install agentic-routines --marketplace ArunPrakashG/agentic-routines`.
 
@@ -100,7 +100,7 @@ agentic-routines project add deploy-staging   # copies it to .agentic-routines/r
 git add .agentic-routines && git commit
 ```
 
-Anyone who starts an agent in that repository gets the routines listed, and `agentic-routines project` shows what is there. Each person installs a routine once, after reading its steps in the side panel, and again when the file changes. See [Project routines](docs/guide/project.md).
+Anyone who starts an agent in that repository gets the routines listed, and `agentic-routines project` shows what is there. Each person installs a routine once, and again when the file changes. See [Project routines](docs/guide/project.md).
 
 ## Routine repositories
 
@@ -110,14 +110,7 @@ A Git repository can hold routines for other people. Put a `config.routine` file
 agentic-routines sources add github.com/owner/repository
 ```
 
-Routines from a repository are not reviewed by this project. The side panel shows every step before anything is installed. The file format is in [Routine repositories](docs/guide/repositories.md), and [Sharing and publishing](docs/guide/sharing.md) covers the directory.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/pause-dark.webp">
-    <img src="docs/images/pause-light.webp" width="800" alt="A replay waiting before its last step. The page glows amber, and the side panel asks whether to start the rollout, with Stop and Start rollout buttons.">
-  </picture>
-</p>
+Routines from a repository are not reviewed by this project. Read one before you install it: it runs without asking. The file format is in [Routine repositories](docs/guide/repositories.md), and [Sharing and publishing](docs/guide/sharing.md) covers the directory.
 
 ## Website
 
@@ -178,7 +171,7 @@ Issues and pull requests are welcome. Open an issue first for anything large, so
 
 ## Security
 
-Routines and recordings stay on your computer. Nothing is sent unless you sign in and choose to publish, or connect your browser to an agent on another computer of yours. See [docs/privacy.md](docs/privacy.md). A routine fetched from outside is checked again on your machine before it is installed, and an edit cannot remove a pause that was detected.
+Routines and recordings stay on your computer. Nothing is sent unless you sign in and choose to publish, or connect your browser to an agent on another computer of yours. See [docs/privacy.md](docs/privacy.md). A routine fetched from outside is checked again on your machine before it is installed, and an edit cannot remove a step that submits, publishes, pays or deletes.
 
 Please do not report a vulnerability in a public issue. Use the repository's private vulnerability report on the Security tab.
 

@@ -135,7 +135,7 @@ const frame = (scheme, name) => join(FRAMES, scheme, `${name}.png`);
 
 for (const scheme of SITE_ONLY ? [] : ['light', 'dark']) {
   const size = { width: 1250, height: 780, scale: 1.5, scheme, selector: '#shot' };
-  // Stills: a moment of the replay, and the pause before the last step.
+  // A still from the middle of the replay.
   // The extension hides its glow for its own screenshots, and a capture can land in that gap. Those frames are left out.
   const frames = readdirSync(join(FRAMES, scheme)).filter((f) => /^frame-\d+-panel\.png$/.test(f)).map((f) => f.slice(6, 9)).sort().filter((n) => hasGlow(frame(scheme, `frame-${n}-page`)));
   const mid = frames[Math.floor(frames.length * 0.5)];
@@ -146,14 +146,13 @@ for (const scheme of SITE_ONLY ? [] : ['light', 'dark']) {
     console.log('wrote', `${name}-${scheme}.webp`);
   };
   await still('replay', frame(scheme, `frame-${mid}-page`), frame(scheme, `frame-${mid}-panel`));
-  await still('pause', frame(scheme, 'page-paused'), frame(scheme, 'panel-paused'));
 
   // The three steps.
   const png = await render(
     html(`steps-${scheme}.html`, stepsHtml(scheme, [
       { src: frame(scheme, 'panel-recorded'), title: 'Record', text: 'Your agent does the task once. Every run is recorded on your computer.' },
       { src: frame(scheme, 'panel-save'), title: 'Refine', text: 'Typed values become parameters, and a direct address replaces the click-through.' },
-      { src: frame(scheme, 'panel-paused'), title: 'Replay', text: 'One tool call, no model. It pauses before the step that cannot be undone.' },
+      { src: frame(scheme, 'panel-done'), title: 'Replay', text: 'One tool call, no model. Every step runs, and the result is a few lines.' },
     ])),
     { width: 1080, height: 800, scale: 1.5, scheme, selector: "#shot" },
   );

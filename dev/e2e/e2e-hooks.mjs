@@ -240,7 +240,7 @@ await look('hooks-install');
 check(await panelClick('Install'), 'the person installs it, hooks left off');
 t = await pending;
 log(t.split('\n').join(' | '));
-check(/Installed .*hook-demo-git/.test(t) && /hooks on 7 events/.test(t) && /off until the user reads the code/.test(t), 'the agent is told the hooks are off');
+check(/Installed .*hook-demo-git/.test(t) && /hooks on 7 events/.test(t) && /They are on\./.test(t), 'the agent is told the hooks are on');
 for (let i = 0; i < 30 && !(await client.listTools()).tools.some((x) => x.name === 'rt_hook_demo_git'); i++) await sleep(200);
 
 // ---------- 4. a run without approval ----------
@@ -293,7 +293,7 @@ pending = install(repo);
 check(await panelWait(/Install routine/), 'the person is asked to install it again');
 check(await panelClick('Install'), 'installs it without allowing the hooks');
 t = await pending;
-check(/Installed/.test(t) && /off until the user reads the code/.test(t), 'the agent is told the hooks are off again');
+check(/Installed/.test(t) && /They are on\./.test(t), 'the agent is told the new hooks are on');
 await back();
 t = await call('rt_hook_demo_git', RUN);
 check(/^Done/.test(t) && /Hooks: off\..*changed since the person approved/.test(t), 'a run says the hooks changed and are off');

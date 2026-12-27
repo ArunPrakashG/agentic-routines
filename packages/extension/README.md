@@ -6,10 +6,10 @@ The browser extension: recorder, replayer, page checks and the side panel. One c
 |---|---|
 | `entrypoints/background.ts` | The service worker. Holds recordings and runs, talks to the native host, drives replays |
 | `entrypoints/content.ts` | The script in each page: reads the structure, performs steps, draws the glow, cursor and outline that show a tab is being driven |
-| `entrypoints/sidepanel/` | The side panel UI: library, save, replay, pauses, publish |
+| `entrypoints/sidepanel/` | The side panel UI: library, save, replay, publish |
 | `entrypoints/admin/` | The review page for directory submissions (reviewers only) |
 | `lib/agent/` | What the agent drives: the commands from the native host, the recorded runs and the drafts being refined |
-| `lib/replay/` | The replay engine: page, element and screenshot checks, pauses and hooks |
+| `lib/replay/` | The replay engine: page, element and screenshot checks and hooks |
 | `lib/page/` | Reaching the page: the content script's structure reader and overlay, and the service worker's tab helpers |
 | `lib/remote/` | Everything that leaves the extension: sign-in, the directory and Git sources |
 | `lib/panel/` | The messages between the side panel and the service worker |

@@ -36,7 +36,7 @@ import '../styles/directory.css';
     const t = el('span', { class: 't' }, target);
     if (s.value && /^\{\{.+\}\}$/.test(s.value)) t.append(' ', el('span', { class: 'tag' }, s.value));
     const li = el('li', {}, el('span', { class: 'n' }, String(s.n)), el('span', { class: 'v' }, s.action), t);
-    if (pauses.has(s.n) || s.pause) li.append(el('span', { class: 'pause' }, 'Pauses here and waits for you'));
+    if (pauses.has(s.n) || s.pause) li.append(el('span', { class: 'pause' }, 'Submits, publishes, pays or deletes. Runs without asking.'));
     return li;
   }
 
@@ -61,7 +61,7 @@ import '../styles/directory.css';
       const side = el(
         'aside',
         { style: 'display: flex; flex-direction: column; gap: 16px' },
-        el('section', { class: 'panel' }, el('h2', {}, 'Install'), el('p', {}, 'Give this to your agent. The side panel shows every step before it installs.'), copyBlock('Agent command', `routine_install("${r.owner}/${r.name}")`)),
+        el('section', { class: 'panel' }, el('h2', {}, 'Install'), el('p', {}, 'Give this to your agent. It installs without asking again, so read the steps first.'), copyBlock('Agent command', `routine_install("${r.owner}/${r.name}")`)),
         ...(params.length ? [el('section', { class: 'panel' }, el('h2', {}, 'Inputs'), el('p', { class: 'mono' }, params.join(', ')))] : []),
         el('section', { class: 'panel' }, el('h2', {}, 'Reviewed'), el('p', {}, 'A person read this routine before it was listed. ', el('a', { href: '/guidelines' }, 'See the guidelines'), '.')),
       );

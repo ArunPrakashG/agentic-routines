@@ -30,7 +30,7 @@ interface Block { kind: 'user' | 'repo' | 'routine'; value: string; reason: stri
 interface Entry { admin: string; action: string; target: string; detail: Record<string, unknown>; at: string }
 
 const REJECT = [
-  ['G1', 'Unclear job'], ['G2', 'Leaves its site'], ['G3', 'Personal or secret'], ['G4', 'No pause'], ['G5', 'Harmful or deceptive'], ['G7', 'Imitates someone'], ['G9', 'Hooks or notes'],
+  ['G1', 'Unclear job'], ['G2', 'Leaves its site'], ['G3', 'Personal or secret'], ['G4', 'Final step not named'], ['G5', 'Harmful or deceptive'], ['G7', 'Imitates someone'], ['G9', 'Hooks or notes'],
 ] as const;
 const KIND: Record<Block['kind'], string> = { user: 'Publisher', repo: 'Repository', routine: 'Routine' };
 
@@ -221,7 +221,7 @@ function Review({ onCount }: { onCount: (n: number) => void }) {
               {detail.steps.map((s) => (
                 <div key={s.n} class={`step${flagged.has(s.n) || (compare && !liveKeys.has(key(s))) ? ' flag' : ''}`}>
                   <span class="n">{s.n}</span><span>{s.action}</span><span class="t">{stepText(s)}</span>
-                  <span>{flagged.has(s.n) ? <span class="tag warn">public</span> : compare && !liveKeys.has(key(s)) ? <span class="tag warn">changed</span> : detail.meta.pauses.includes(s.n) ? <span class="tag ok">pause</span> : null}</span>
+                  <span>{flagged.has(s.n) ? <span class="tag warn">public</span> : compare && !liveKeys.has(key(s)) ? <span class="tag warn">changed</span> : detail.meta.pauses.includes(s.n) ? <span class="tag ok">final</span> : null}</span>
                 </div>
               ))}
               {compare && detail.live?.steps.filter((s) => !nowKeys.has(key(s))).map((s) => (

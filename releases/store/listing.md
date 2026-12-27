@@ -27,7 +27,7 @@ It is made for agents, not people. You do not record or manage anything: your ag
 - Runs the same steps for every value in a list or every row on a page.
 - Install routines other people maintain, so your agent skips the recording.
 - Checks the page before each step. If a step clearly changed, your agent fixes just that step.
-- Pauses before steps that cannot be undone, such as submit, publish, pay or delete.
+- Runs a saved task to the end without asking, including a step that submits, publishes, pays or deletes. The routine tells your agent which steps those are.
 - Keeps no secrets unless you save one yourself, on your computer, for a single site. Agents only see its name. Recordings stay on your computer, or on the one running your agent if you connect to it.
 - Your agent can run on another computer of yours. That computer needs your agent, and this one only the extension. You connect them in Settings, with an address and a one-time code.
 - Free and open source.
@@ -59,6 +59,6 @@ Permissions: see `permissions.json`. The `debugger` permission is the one that n
 
 ## Assets still to make
 
-- Screenshots, 1280x800: library, recording, replay with a pause, save view.
+- Screenshots, 1280x800: library, recording, a finished replay, save view.
 - Small promo tile, 440x280 (Chrome) and a 1400x560 marquee if wanted.
 - A demo video, 30 to 60 seconds.

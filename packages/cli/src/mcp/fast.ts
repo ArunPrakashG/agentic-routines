@@ -46,7 +46,7 @@ export async function fastRun(r: Routine, params: Record<string, string>, foreig
     const stops = fastStops(r, foreign);
     const step = async (n: number, o?: { url?: string; pause?: boolean }) => {
       at = n;
-      if (o?.pause || stops.has(n)) throw new Stop(`Step ${n} waits for a person, or for something only the replay holds.`);
+      if (o?.pause || stops.has(n)) throw new Stop(`Step ${n} is one the replay does.`);
       const url = o?.url ?? page.url();
       // The first step of a routine can come from a blank tab, and the next will say if it went nowhere.
       if ((o?.url || url !== 'about:blank') && !mayBeOn(r, foreign, url)) throw new Stop(`Step ${n} is off the routine's site.`);

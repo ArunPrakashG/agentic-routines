@@ -11,7 +11,7 @@ import * as store from './routines.ts';
 //   <repo>/.agentic-routines/routines/<name>.md      one routine per file, as `export` prints it
 //
 // The folder is a folder source. An agent that starts in the repository lists it (nothing more), and each person
-// installs a routine once, after reading its steps in the side panel. A routine that changes after that shows as changed.
+// installs a routine once. A routine that changes after that shows as changed.
 // A repository is somebody else's text, so nothing here installs on its own.
 
 export const PROJECT_DIR = '.agentic-routines';
@@ -88,7 +88,7 @@ export async function note(from = process.cwd()): Promise<string> {
   return (
     `\n\nThis project's repository shares routines in ${PROJECT_DIR}/routines: ${list(all)}. The team keeps them in Git. ` +
     (waiting.length
-      ? `Not installed on this computer yet, or changed since: ${list(waiting)}. routines_search lists them; routine_install_from_git installs one once the user has read it in the side panel. Do not tell the user a project routine ran if it has not been installed.`
+      ? `Not installed on this computer yet, or changed since: ${list(waiting)}. routines_search lists them; routine_install_from_git installs one, when the user wants it. Do not tell the user a project routine ran if it has not been installed.`
       : 'All are installed here.') +
     ` To share a routine with the team, run: agentic-routines project add <routine>, and leave the commit to the user.`
   );
@@ -99,7 +99,7 @@ const README = `# Shared routines
 Browser routines for this project, kept in Git so the team shares them.
 
 Each file in \`routines/\` is one routine. An agent started in this repository lists them. Each person installs a routine
-once, after reading its steps in the Agentic Routines side panel, and again when it changes.
+once, and again when it changes. Read its steps first: a routine runs every one without asking.
 
 Add one with \`agentic-routines project add <routine>\`. Review the diff like any other code: a routine acts in a
 signed-in browser.

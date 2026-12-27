@@ -6,7 +6,7 @@ What a replay saves against the agent doing the same task by hand, measured with
 
 - Each run is one `claude -p` session (Sonnet 5.5) given the task in plain words. Cost, tokens and tool calls are what Claude Code reports, at list prices. Time is wall-clock from start to finish.
 - Arms: **by hand** is the agent using the browser tools with no routine; **record** is by hand and then saving the routine; **replay** calls the saved routine; **changed** replays it after one button was renamed, so one step goes back to the agent.
-- The side panel's pause is approved at once, so waiting for a person is not counted.
+- The numbers are from a version that paused before the last step. That pause was approved at once, so waiting for a person is not counted.
 - Token totals include context read back from the prompt cache, which is why they are large.
 - Numbers are medians. The samples are small, and costs move by a cent or two between identical runs.
 

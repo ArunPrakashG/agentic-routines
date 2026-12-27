@@ -64,7 +64,7 @@ The reviewers are the accounts whose email is in `ADMIN_EMAILS`. Anyone else get
 | GET / PUT / DELETE | `/admin/blocks` | Blocks on a publisher (handle), a Git repository (https address) or one routine (`owner/name`). `PUT {kind, value, reason}`, `DELETE ?kind=&value=`. |
 | GET | `/admin/audit` | The last hundred decisions and who made them. |
 
-The automatic checks (shape, one site, fixed values typed in, anything that looks like a key, final actions without a pause) only tell the reviewer where to look. None of them approves anything.
+The automatic checks (shape, one site, fixed values typed in, anything that looks like a key, final actions that are not marked) only tell the reviewer where to look. None of them approves anything.
 
 Publishing checks the shape and rebuilds it field by field, so nothing unexpected is stored: the description needs a "Use when" clause, every step and recorded page must be on the routine's site, and there are caps on steps, size and routines per account. Example values never leave the machine. Readers should still run the same checks on what they fetch.
 

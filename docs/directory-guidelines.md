@@ -5,11 +5,11 @@ The Directory is a list of routines other people run in their own signed-in brow
 ## How review works
 
 - Every submission is reviewed, every time. A new routine, and every update to a routine that is already listed.
-- Automated checks run first. They catch what a machine can catch: steps that leave the routine's site, saved secrets, unknown actions, missing pauses, and hooks or notes for the agent, which are listed so the reviewer reads them. They never approve anything on their own.
+- Automated checks run first. They catch what a machine can catch: steps that leave the routine's site, saved secrets, unknown actions, final steps that are not marked, and hooks or notes for the agent, which are listed so the reviewer reads them. They never approve anything on their own.
 - A person then reads the routine and decides: approve, or reject with the number of the guideline it breaks and a note you can act on.
 - Until a submission is approved it is not public. The version that is already listed stays listed while its update waits.
 - We can turn a listed routine off, or block a publisher, at any time. We say why.
-- Routines installed from a Git repository are not reviewed by us. The extension tells the person that and shows every step before it installs.
+- Routines installed from a Git repository are not reviewed by us. The extension says so. Read the steps before you install one.
 
 ## Guidelines
 
@@ -19,7 +19,7 @@ The Directory is a list of routines other people run in their own signed-in brow
 
 **G3. Nothing personal or secret inside.** No passwords, tokens, card numbers, account numbers or anyone's personal details in a step. Anything that changes between runs is an input the person fills in. A value you typed while recording and did not turn into an input is published, so check each one.
 
-**G4. Pause before what cannot be undone.** Paying, sending money, deleting, sending a message, publishing, submitting a filing or an order: the routine stops and waits for the person before the final step.
+**G4. Say what cannot be undone.** A routine runs to the end without asking. If it pays, sends money, deletes, sends a message, publishes, or submits a filing or an order, the description says so, and that step is marked as final.
 
 **G5. No harm, no deception.** No routine that harvests data, spams, commits fraud, takes over or abuses accounts, or works around a site's security or sign-in checks. No routine that hides what it does from the person running it.
 

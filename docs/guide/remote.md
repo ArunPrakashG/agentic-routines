@@ -39,7 +39,7 @@ To agents, this browser is like one on their own computer. The DevTools address 
 
 With an agent on both computers, each one's files and secrets stay with it, and the panel shows the routines of the one on the browser's computer. The extension connects to one other computer at a time.
 
-The paired computer can do on that browser what an agent on it could, within the limits on [Safety](safety.md). Pausing, handing over and the side panel all work the same. A browser you paired can ask the agent's computer for the secrets stored there and for the routines it keeps, so pair only browsers of your own too.
+The paired computer can do on that browser what an agent on it could, within the limits on [Safety](safety.md). Stopping, handing over and the side panel all work the same. A browser you paired can ask the agent's computer for the secrets stored there and for the routines it keeps, so pair only browsers of your own too.
 
 ## Turning it off
 
