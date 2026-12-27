@@ -1,0 +1,23 @@
+{
+  "version": "0.4.0",
+  "commit": "6b2f6f6",
+  "dirty": false,
+  "files": [
+    {
+      "name": "extensions/agentic-routines-0.4.0-chrome.zip",
+      "sha256": "435051c3156fc741c4c2a80a32751d6b3fa8024b38fc3fad79264b9c7669d1a7"
+    },
+    {
+      "name": "extensions/agentic-routines-0.4.0-firefox.zip",
+      "sha256": "ef47ef68b8ef2e2e29965213c1d8876a658190b95c90c7df54ef2c419cef7506"
+    },
+    {
+      "name": "extensions/agentic-routines-0.4.0-sources.zip",
+      "sha256": "11c810631649f0011e32cb79c645f6beabfae778f290dffc8aa5901a08315f75"
+    },
+    {
+      "name": "cli/agentic-routines-0.4.0.tgz",
+      "sha256": "a1c37648b4ffe04d564fcfc2e8b92be1b94a1199eff17566d4e32505d541034b"
+    }
+  ]
+}
