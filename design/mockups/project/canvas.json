@@ -3,28 +3,28 @@
   "boards": {
     "Admin.dc.html": {
       "h": 1000,
-      "title": "Admin \u00b7 Review",
+      "title": "Admin · Review",
       "w": 1440,
       "x": 6095,
       "y": 0
     },
     "AdminLive.dc.html": {
       "h": 800,
-      "title": "Admin \u00b7 Live and blocked",
+      "title": "Admin · Live and blocked",
       "w": 1440,
       "x": 6095,
       "y": 1120
     },
     "Agent.dc.html": {
       "h": 844,
-      "title": "Agent \u00b7 one tool call",
+      "title": "Agent · one tool call",
       "w": 960,
       "x": 2960,
       "y": 930
     },
     "Directory.dc.html": {
       "h": 1024,
-      "title": "Site \u00b7 Directory",
+      "title": "Site · Directory",
       "w": 1440,
       "x": 4040,
       "y": 6912
@@ -38,105 +38,105 @@
     },
     "InstallGit.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Install from Git",
+      "title": "Side panel · Install from Git",
       "w": 400,
       "x": 6615,
       "y": 2040
     },
     "Library.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Routines (dark)",
+      "title": "Side panel · Routines (dark)",
       "w": 400,
       "x": 1520,
       "y": 930
     },
     "Main.dc.html": {
       "h": 810,
-      "title": "Hero \u00b7 record, compile, replay (14s loop)",
+      "title": "Hero · record, compile, replay (14s loop)",
       "w": 1440,
       "x": 1520,
       "y": 0
     },
     "Onboarding.dc.html": {
       "h": 844,
-      "title": "First run \u00b7 Google sign-in, connect agent",
+      "title": "First run · Google sign-in, connect agent",
       "w": 880,
       "x": 2480,
       "y": 1894
     },
     "Overlay.dc.html": {
       "h": 900,
-      "title": "Tab control \u00b7 edge glow, cursor, target",
+      "title": "Tab control · edge glow, cursor, target",
       "w": 1200,
       "x": 1520,
       "y": 2860
     },
     "Profile.dc.html": {
       "h": 720,
-      "title": "Site \u00b7 Profile, signed in",
+      "title": "Site · Profile, signed in",
       "w": 1440,
       "x": 4040,
       "y": 6072
     },
     "Replay.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Replay, paused",
+      "title": "Side panel · Replay, paused",
       "w": 400,
       "x": 2480,
       "y": 930
     },
     "Save.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Save routine",
+      "title": "Side panel · Save routine",
       "w": 400,
       "x": 2000,
       "y": 930
     },
     "Site.dc.html": {
       "h": 5952,
-      "title": "Site \u00b7 desktop",
+      "title": "Site · desktop",
       "w": 1440,
       "x": 4040,
       "y": 0
     },
     "SiteMobile.dc.html": {
       "h": 7431,
-      "title": "Site \u00b7 mobile",
+      "title": "Site · mobile",
       "w": 375,
       "x": 5600,
       "y": 0
     },
     "Sources.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Sources",
+      "title": "Side panel · Sources",
       "w": 400,
       "x": 6095,
       "y": 2040
     },
     "States.dc.html": {
       "h": 844,
-      "title": "States \u00b7 empty, broken",
+      "title": "States · empty, broken",
       "w": 880,
       "x": 1520,
       "y": 1894
     },
     "Submissions.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Your submissions",
+      "title": "Side panel · Your submissions",
       "w": 400,
       "x": 7655,
       "y": 2040
     },
     "Submit.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Submit for review",
+      "title": "Side panel · Submit for review",
       "w": 400,
       "x": 7135,
       "y": 2040
     },
     "Hooks.dc.html": {
       "h": 844,
-      "title": "Side panel \u00b7 Review hooks",
+      "title": "Side panel · Review hooks",
       "w": 400,
       "x": 8175,
       "y": 2040
@@ -146,7 +146,7 @@
       "y": 0,
       "w": 1440,
       "h": 5400,
-      "title": "Site v2 \u00b7 open source, desktop",
+      "title": "Site v2 · open source, desktop",
       "expand": "fill"
     },
     "SiteOpenMobile.dc.html": {
@@ -154,8 +154,26 @@
       "y": 0,
       "w": 375,
       "h": 8600,
-      "title": "Site v2 \u00b7 open source, mobile",
+      "title": "Site v2 · open source, mobile",
       "expand": "fill"
+    },
+    "SiteFold.dc.html": {
+      "x": 10760,
+      "y": 0,
+      "w": 1440,
+      "h": 4099,
+      "title": "Site v3 · home page, desktop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SiteFoldMobile.dc.html": {
+      "x": 12280,
+      "y": 0,
+      "w": 375,
+      "h": 6438,
+      "title": "Site v3 · home page, phone",
+      "expand": "fill",
+      "is_interactive": true
     }
   },
   "createdOnFiles": {
@@ -189,7 +207,9 @@
     "Submissions.dc.html",
     "Hooks.dc.html",
     "SiteOpen.dc.html",
-    "SiteOpenMobile.dc.html"
+    "SiteOpenMobile.dc.html",
+    "SiteFold.dc.html",
+    "SiteFoldMobile.dc.html"
   ],
   "pages": [],
   "title": "Agentic Routines",

@@ -1,0 +1,36 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  noindex?: boolean;
+  jsonLd?: object;
+}
+const { title, description, path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/?index$/, '/'), noindex = false, jsonLd } = Astro.props;
+const canonical = new URL(path, Astro.site).toString().replace(/\/$/, '') || String(Astro.site);
+const full = title === 'Agentic Routines' ? 'Agentic Routines · Teach your agent a browser chore once' : `${title} · Agentic Routines`;
+const image = new URL('/og.png', Astro.site).toString();
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{full}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="color-scheme" content="light dark" />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Agentic Routines" />
+<meta property="og:title" content={full} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Agentic Routines. Your agent does the chore once. After that, it’s a replay: 19 seconds and $0.04, against 56 seconds and $0.21 by hand." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={full} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

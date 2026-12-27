@@ -1,6 +1,7 @@
 // Builds the images in docs/images from the raw frames dev/images/shots.mjs captured (light/ and dark/ folders), and
 // takes the website's home page from apps/site/dist. Needs Chromium (Playwright's is fine), ffmpeg and ImageMagick.
 //   node dev/images/readme-images.mjs <frames-dir> [out-dir]
+//   node dev/images/readme-images.mjs --site        only the pictures of the website, from the built site
 // dev/images/readme-images.sh runs the whole chain, including the captures.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -11,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
+const SITE_ONLY = process.argv[2] === '--site';
 const FRAMES = resolve(process.argv[2] ?? '');
 const OUT = resolve(process.argv[3] ?? join(ROOT, 'docs/images'));
 if (!process.argv[2]) throw new Error('usage: node dev/images/readme-images.mjs <frames-dir> [out-dir]');
@@ -53,7 +55,7 @@ const send = (method, params = {}) =>
   });
 
 // Loads a page, waits for its images and fonts, and returns a PNG of the box at `#shot` (or the viewport).
-async function render(url, { width, height, scale = 1, scheme = 'light', selector, still = false }) {
+async function render(url, { width, height, scale = 1, scheme = 'light', selector, still = false, css }) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, ...(still ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [])] });
   await send('Page.navigate', { url });
@@ -63,6 +65,7 @@ async function render(url, { width, height, scale = 1, scheme = 'light', selecto
     if (ready.result.value) break;
     await sleep(100);
   }
+  if (css) await send('Runtime.evaluate', { expression: `document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }))` });
   await sleep(700);
   let clip;
   if (selector) {
@@ -130,7 +133,7 @@ const hasGlow = (png) => {
 };
 const frame = (scheme, name) => join(FRAMES, scheme, `${name}.png`);
 
-for (const scheme of ['light', 'dark']) {
+for (const scheme of SITE_ONLY ? [] : ['light', 'dark']) {
   const size = { width: 1250, height: 780, scale: 1.5, scheme, selector: '#shot' };
   // Stills: a moment of the replay, and the pause before the last step.
   // The extension hides its glow for its own screenshots, and a capture can land in that gap. Those frames are left out.
@@ -185,11 +188,16 @@ const server = createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const SITE = `http://127.0.0.1:${server.address().port}`;
-// The home page's hero is dark in both schemes. Reduced motion shows the finished chart.
+// The top of the home page is the same in both schemes. Reduced motion shows the finished replay.
 const png = await render(`${SITE}/`, { width: 1280, height: 800, scale: 1.5, still: true });
 writeFileSync(join(work, 'site.png'), png);
 encode(join(work, 'site.png'), join(OUT, 'site.webp'), 86);
 console.log('wrote site.webp');
+
+// The picture a shared link shows: the same top of the page, with only the headline and the replay.
+const og = `nav,.copy>p,.cta,.agents,.again{display:none!important}header.w{height:96px}.hero{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:56px;padding:0;min-height:534px}.copy{padding-top:52px}h1{font-size:76px}.brand{font-size:24px}.brand svg{width:34px;height:34px}`;
+writeFileSync(join(ROOT, 'apps/site/public/og.png'), await render(`${SITE}/`, { width: 1200, height: 630, still: true, css: og }));
+console.log('wrote og.png');
 server.close();
 
 copy(join(ROOT, 'design/icon.svg'), join(OUT, 'logo.svg'));
