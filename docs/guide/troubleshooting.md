@@ -30,7 +30,7 @@ An alert, confirm or prompt is open. Answer it with `dialog`. Dialogs are report
 
 ## A replay stopped
 
-It stops at a step that cannot be undone, and waits for you or your agent to approve it. It also stops when a step no longer matches the page: the agent is handed the step and fixes it, and the fix is saved for next time. A routine that keeps stopping says so in its tool description, and the agent refines it.
+It stops when a step no longer matches the page: the agent is handed the step and fixes it, and the fix is saved for next time. A routine that keeps stopping says so in its tool description, and the agent refines it.
 
 ## See what an agent did
 

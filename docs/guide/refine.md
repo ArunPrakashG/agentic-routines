@@ -16,7 +16,7 @@ The draft ends with hints. A hint is a suggestion with the exact edit that would
 | Navigation only | A run of steps that only got from one page to another, followed by a step at a known address. Replace them with that address. |
 | Dialog | A click inside a dialog that only answered it ("Go to overview", "Not now"). The recording notes which dialog an element sat in. |
 | Retry | The same field typed twice, or the same click twice in a row. |
-| Side effect | A step that submits, publishes, pays or deletes. It stays and keeps its pause. |
+| Side effect | A step that submits, publishes, pays or deletes. It stays, and a test skips it. |
 | Off site | A step on another site. The save is refused while it is in. |
 
 A real case: publishing to a testing track shows a dialog offering to go back to the overview. The recorded run clicks through it and then clicks its way to the page the next step needs. The hint says those clicks only get to one address, and the agent replaces them with `navigate <that address>`. The routine is shorter and does not depend on the dialog.
@@ -35,7 +35,7 @@ A run done with the [`script`](tools.md#a-whole-task-in-one-script) tool drafts 
 | `handoff` | Add a step before step N that gives the tab to the person, for a login or a code, and waits until they give it back. A test skips it and says so. |
 | `param` | Make a typed value a parameter, by `step` or by `value`. Without either, declare a parameter to use as `{{name}}` in an address. `description` says what to give, and `example` is shown as a hint and never published. |
 | `fixed` | Keep the recorded value instead of asking for it. |
-| `pause` | Add a pause before a step, or take away one you added. |
+| `pause` | Mark a step so a test skips it, or take away a mark you added. A real run does it either way. To stop for the person, use `handoff`. |
 | `note` | Text for the agent that runs the routine: what to check at this step, up to 1000 characters. Empty clears it. |
 | `first_in_list` | A click that takes whatever is first in the list next time. |
 | `read` | Adds a step that reads an element's text and returns it under a name you give (`as`). Give `step` to reuse the element another step uses, or `before` with `name` or `text` (and `role`) for an element nothing clicked. `where: after` puts it after that step instead of before. The run result carries it. |
@@ -62,7 +62,7 @@ A notice that only sometimes shows is the usual branch: `{ "op": "if", "from": 2
 
 What stays the same:
 
-- A step that submits, publishes, pays or deletes pauses on every pass. Saying yes once says yes once.
+- A step that submits, publishes, pays or deletes runs on every pass, without asking.
 - A loop over elements stops when the row it reaches has a button that looks irreversible and was not what was recorded.
 - `routine_test` runs the way the page goes today and says when the other way was not tried. Change the page and test again to try both.
 - A loop cannot go inside a loop. A branch can go inside a loop, and inside another branch.
@@ -71,14 +71,14 @@ What stays the same:
 
 The agent does not enforce these. The extension does, whatever the agent asks for.
 
-- **A step that submits, publishes, pays or deletes cannot be removed or replaced, and its pause cannot be switched off.** Edit the steps around it.
+- **A step that submits, publishes, pays or deletes cannot be removed or replaced, and a test always skips it.** Edit the steps around it.
 - **An address stays on the routine's own site.** Its host is the site or a subdomain of it, on a registrable domain that was recorded. It must be https, except for a page that was recorded over http.
 - **An address cannot carry a per-session value.** Long random strings, UUIDs and parameters such as `sid`, `token` or `state` are refused. Write the part that changes as `{{name}}` and declare a parameter, or keep the clicks. A numeric item id is allowed and said out loud: the routine then stays on that item.
 - **The result must pass the rules the directory applies at publish**, so a routine that would be turned away is caught here, with the reason.
 
 ## Test, then save
 
-`routine_test` replays the draft once, with no model, using the recorded values or the ones the agent passes. It never performs a step that pauses and never approves one, so nothing irreversible runs; steps after a skipped one are still checked. The result says what each step did and where the tab ended up.
+`routine_test` replays the draft once, with no model, using the recorded values or the ones the agent passes. It never performs a step that submits, publishes, pays or deletes; steps after a skipped one are still checked. The result says what each step did and where the tab ended up.
 
 A draft that replaces a saved routine (`from_routine`) can only be saved after its latest edit tested well. A step that fails only because it follows a skipped one does not count against it, and the result says which steps were not checked.
 
@@ -88,7 +88,7 @@ People who record a demo in the side panel still get the automatic compile: the 
 
 A replay checks every step, and every step can still pass without the task having happened: a form that quietly rejects a value, a list that did not take the new row. In the benchmarks this was the worst kind of failure, because the run reported success.
 
-A routine that has an `expect` looks for it after the last step, for up to five seconds. If the page does not show it, the result says all the steps ran and this may not have worked, and tells the agent not to report success until it has looked. `routine_test` fails on it, and skips the check when it skipped a paused step, since the task has not finished then.
+A routine that has an `expect` looks for it after the last step, for up to five seconds. If the page does not show it, the result says all the steps ran and this may not have worked, and tells the agent not to report success until it has looked. `routine_test` fails on it, and skips the check when it skipped a final step, since the task has not finished then.
 
 ## Routines that tidy themselves
 

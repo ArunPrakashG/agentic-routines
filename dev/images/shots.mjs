@@ -207,24 +207,15 @@ await refreshList();
 await sleep(400);
 await shotPanel('saved');
 
-// 3. Replay: one call, a pause before the rollout. Frames are taken the whole time.
+// 3. Replay: one call. Frames are taken the whole time.
 const args = { app_bundle: join(FIXTURES, 'kavyam-2.15.0.aab'), version_name: '2.15.0 (215)', release_notes: 'Dark mode for the reader.' };
 let done = false;
 const run = call('rt_acme_release', args).finally(() => (done = true));
 let n = 0;
-let pausedShot = false;
 while (!done && n < 200) {
-  const paused = /Paused before step/.test(await panelText());
   const tag = String(n++).padStart(3, '0');
   await grab(panel, PANEL, `frame-${tag}-panel`);
   await grab(await sitePage(), PAGE, `frame-${tag}-page`);
-  if (paused && !pausedShot) {
-    pausedShot = true;
-    await sleep(600);
-    await shotPanel('paused');
-    await shotPage('paused');
-    await panelClick('Start rollout');
-  }
 }
 log('replay frames:', n);
 await run;

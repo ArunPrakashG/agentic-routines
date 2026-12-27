@@ -1046,7 +1046,7 @@ export function hookMay(el: Element, action: 'click' | 'type'): string | null {
     return null;
   }
   if (el instanceof HTMLInputElement && el.type === 'file') return 'a hook cannot open a file picker';
-  if (isIrreversible({ action: 'click', target: describe(el) })) return 'it looks like it submits, publishes, pays or deletes, which only a step that pauses may do';
+  if (isIrreversible({ action: 'click', target: describe(el) })) return 'it looks like it submits, publishes, pays or deletes, which a hook may not do';
   const a = el.closest('a[href]') as HTMLAnchorElement | null;
   if (a) {
     const h = new URL(a.href, location.href).hostname.toLowerCase();

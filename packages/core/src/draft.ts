@@ -347,7 +347,7 @@ export function hints(d: Draft): Hint[] {
 
   for (const s of steps) {
     if (s.action === 'scroll') out.push({ kind: 'retry', steps: [s.n, s.n], text: `Step ${s.n} only scrolls. A replay scrolls to whatever it clicks by itself, so this can go unless the page loads more as it scrolls.`, edit: { op: 'remove', steps: [s.n] } });
-    if (isProtected(s)) out.push({ kind: 'side-effect', steps: [s.n, s.n], text: `Step ${s.n} “${s.label}” submits, publishes, pays or deletes. It stays, and the routine pauses before it every run.` });
+    if (isProtected(s)) out.push({ kind: 'side-effect', steps: [s.n, s.n], text: `Step ${s.n} “${s.label}” submits, publishes, pays or deletes. It stays. A test skips it, and a real run does it without asking.` });
     const leaves = [s.url, s.at, s.page?.url].find((u) => u && !onSite(u, d.site));
     if (leaves) out.push({ kind: 'off-site', steps: [s.n, s.n], text: `Step ${s.n} is on ${hostOf(leaves)}, which is not ${d.site}. A routine stays on one site; the save will be refused while this step is in.` });
   }
@@ -373,7 +373,7 @@ export function renderStep(s: DraftStep, d?: Draft): string {
   const value = s.value !== undefined ? `: ${s.value.startsWith('{{') ? s.value : clip(s.value, 60)}` : '';
   const what = s.action === 'navigate' ? clip(s.url ?? s.label, 100) : `“${clip(s.label, 60)}”`;
   const where = s.action === 'navigate' || !s.at ? '' : ` on ${shortUrl(s.at).replace(/^[^/]*/, '') || '/'}`;
-  const flags = [s.pause ? 'pauses' : '', s.pick === 'first' ? 'first in list' : s.pick === 'each' ? 'each element in turn' : '', s.target?.modal ? `in dialog “${clip(s.target.modal, 40)}”` : '', s.instructions ? 'has note' : ''].filter(Boolean);
+  const flags = [s.pause ? 'a test skips it' : '', s.pick === 'first' ? 'first in list' : s.pick === 'each' ? 'each element in turn' : '', s.target?.modal ? `in dialog “${clip(s.target.modal, 40)}”` : '', s.instructions ? 'has note' : ''].filter(Boolean);
   void d;
   return `${s.n}. ${s.action} ${what}${value}${where}${s.effect ? ` → ${s.effect}` : ''}${flags.length ? ` [${flags.join(', ')}]` : ''}`;
 }
@@ -478,7 +478,7 @@ function expand(d: Draft, refs: StepRef[]): number[] {
 
 function guard(steps: DraftStep[], what: string) {
   const hit = steps.find(isProtected);
-  if (hit) throw new EditError(`Step ${hit.n} “${hit.label}” submits, publishes, pays or deletes, so it cannot be ${what}. Its pause stays. Edit the steps around it instead.`);
+  if (hit) throw new EditError(`Step ${hit.n} “${hit.label}” submits, publishes, pays or deletes, so it cannot be ${what}. Edit the steps around it instead.`);
 }
 
 function navStep(url: string): DraftStep {
@@ -575,10 +575,10 @@ function applyOne(d: Draft, op: Op): string {
     case 'pause': {
       const s = d.steps[op.step - 1];
       if (!s) throw new EditError(`There is no step ${op.step}.`);
-      if (!op.on && isProtected(s)) throw new EditError(`Step ${s.n} “${s.label}” submits, publishes, pays or deletes. Its pause cannot be switched off.`);
+      if (!op.on && isProtected(s)) throw new EditError(`Step ${s.n} “${s.label}” submits, publishes, pays or deletes. A test always skips it.`);
       if (op.on) s.pause ??= 'author';
       else delete s.pause;
-      return op.on ? `The routine pauses before step ${s.n}.` : `Step ${s.n} no longer pauses.`;
+      return op.on ? `A test skips step ${s.n}. A real run does it.` : `A test does step ${s.n} too.`;
     }
     case 'note': {
       const s = d.steps[op.step - 1];
@@ -665,7 +665,7 @@ function applyOne(d: Draft, op: Op): string {
         p.description = `${p.description ? `${p.description} ` : ''}One or more: one per line, or separated by commas.`.slice(0, 300);
       }
       d.steps.splice(from - 1, 0, { n: from, action: 'each', label: op.param ? `For each ${op.param}` : `For each “${clip(matching?.name ?? matching?.tag ?? 'element', 40)}”`, each: { ...(op.param ? { param: op.param } : { matching }), count: to - from + 1, limit } });
-      return `Steps ${from + 1} to ${to + 1} repeat, at most ${limit} times. A step that pauses pauses on every pass. Test it with routine_test.`;
+      return `Steps ${from + 1} to ${to + 1} repeat, at most ${limit} times. A step that submits, publishes, pays or deletes runs on every pass. Test it with routine_test.`;
     }
     case 'if': {
       const { from, to } = op;

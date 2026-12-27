@@ -9,7 +9,7 @@ Your agent works in its own tab unless told otherwise. Everything it does with t
 | Tool | What it does |
 |---|---|
 | `tabs` | List open tabs: id, title and address. |
-| `dialog` | Answer an alert, confirm or prompt that has stopped the page. Recorded as a step; yes to one that sounds final pauses a replay. |
+| `dialog` | Answer an alert, confirm or prompt that has stopped the page. Recorded as a step; yes to one that sounds final is skipped by a test. |
 | `javascript` | Run a script in the page. It cannot read cookies, will not run in a tab where a secret was typed, and hides values that look like credentials. Never recorded. |
 | `read_console_messages` | What the page said to its console, and uncaught errors. |
 | `read_network_requests` | What the page sent since the first call on that tab: method, address, status, type. |
@@ -27,7 +27,7 @@ Your agent works in its own tab unless told otherwise. Everything it does with t
 | `wait` | Wait some seconds. `read_page` with `wait` is usually better: it stops when the page is quiet. |
 | `resize_window` | Make the page lay out at another size, as a narrow window or a phone would, to see a layout or a mobile site. It changes only that tab, not the person's window. `reset` goes back. Read the page again after it. |
 | `script` | Do a whole task in one call with a short JavaScript program whose helpers are the step tools. See [A whole task in one script](#a-whole-task-in-one-script). |
-| `batch` | Run up to 20 of these one after another in one call and get every answer back together: `navigate`, `read_page`, `find`, `get_page_text`, `click`, `hover`, `drag`, `scroll`, `type`, `press`, `select`, `form_input`, `wait`, `screenshot`, `dialog` and `resize_window`. Each runs as it would alone, with the same checks, pauses and recording, and the batch stops at the first one that fails. Uploads, scripts, hand-overs and secrets are not allowed in a batch. |
+| `batch` | Run up to 20 of these one after another in one call and get every answer back together: `navigate`, `read_page`, `find`, `get_page_text`, `click`, `hover`, `drag`, `scroll`, `type`, `press`, `select`, `form_input`, `wait`, `screenshot`, `dialog` and `resize_window`. Each runs as it would alone, with the same checks and recording, and the batch stops at the first one that fails. Uploads, scripts, hand-overs and secrets are not allowed in a batch. |
 | `type` | Type into a field by ref. Replaces what is there. `submit` presses Enter after. |
 | `select` | Pick an option in a select, by label or value. |
 | `form_input` | Bring a field to a value: a checkbox, switch or radio (`true` or `false`), a select, a slider, a date, a time, a colour, or text. What is ticked already stays ticked. |
@@ -119,7 +119,7 @@ See [Secrets you keep for a site](safety.md#secrets-you-keep-for-a-site).
 | `handoff_notifications` | A desktop notification when an agent hands over a tab | on |
 | `human_input` | Move and type at a person's pace (below) | off |
 
-The person has the same settings in the panel, under their account menu. A change from either side shows in the panel at once. A tab an agent opened and left closes by itself after 30 minutes, unless that is turned off, it is the tab the person is looking at, a hand-over is waiting on it or a run is paused there. A tab the person opened or lent is never closed.
+The person has the same settings in the panel, under their account menu. A change from either side shows in the panel at once. A tab an agent opened and left closes by itself after 30 minutes, unless that is turned off, it is the tab the person is looking at or a hand-over is waiting on it. A tab the person opened or lent is never closed.
 
 ### Named sessions
 
@@ -238,14 +238,14 @@ The wording is fixed so that agents and skills can rely on it: `Routine <tool na
 |---|---|
 | `rt_<name>` | One tool per saved routine, with its parameters. Replays without a model. |
 | `routine_run` | The same, by name, for clients that read tools only at startup. `match_viewport: true` sets the tab to the size the routine was recorded at and puts it back afterwards. |
-| `routine_resume` | Continue a paused replay. `approve` goes past a pause or stops. `choice` picks the element for a changed step. Where the agent can ask you a question in its own window (Claude Code can), a pause is put to you there as Allow or Stop, and your answer goes straight to the extension; the model never sees a way to give it for you. A pause on someone else's routine that looks irreversible is settled the same way. Without that, the pause waits in the side panel and goes back to the agent after 90 seconds. |
+| `routine_resume` | Continue a replay that stopped at a step that changed. `choice` is the element to use, `approve: false` stops the run. |
 | `routines_list` | Saved routines, what each is for and how the agent's runs of it have gone. Text from routines someone else wrote is shown as [untrusted data](/docs/safety). |
-| `routine_describe` | The full notes: when to use it, when not to, the pages it applies to, how its runs have gone, values it asks for, where it pauses. |
+| `routine_describe` | The full notes: when to use it, when not to, the pages it applies to, how its runs have gone, values it asks for, which steps submit, publish, pay or delete. |
 | `run_steps` | The recorded steps of a run, numbered, as they happened. Labels come from pages, so the list is [untrusted data](/docs/safety). |
 | `routine_playwright` | The routine's steps as a Playwright script. See [Routine format](routines.md). |
 | `routine_propose` | After a task, the agent decides whether it is worth keeping. This turns the run into a draft: every step numbered, with its page, what it did and what happened after it, plus hints at what could go. Changes nothing. |
-| `routine_edit` | Refine a draft: remove steps, replace clicks and dialogs with a direct address, make values parameters, add pauses and notes, undo, reset. The extension refuses unsafe edits. |
-| `routine_test` | Replay the draft on the live site. Steps that pause are skipped, never performed. |
+| `routine_edit` | Refine a draft: remove steps, replace clicks and dialogs with a direct address, make values parameters, add notes, undo, reset. The extension refuses unsafe edits. |
+| `routine_test` | Replay the draft on the live site. Steps that submit, publish, pay or delete are skipped. |
 | `routine_save` | Save the draft as a routine. A routine that replaces a saved one needs a good test first. |
 
 See [Refine a routine](/docs/refine) for the loop.
@@ -267,9 +267,9 @@ At most 30 routine tools are exposed at once. The rest are reached with `routine
 | Tool | What it does |
 |---|---|
 | `routines_search` | Find routines for a page or a task. Pass `url` (the page you are on) and/or `query`. Installed routines come first, then the directory (no account needed) and the person's Git sources. A routine that lists the page you are on ranks above one that only matches the site. |
-| `routine_install` | Ask to install `owner/name` from the directory. The extension fetches it and checks it again, and the side panel shows its name, description, notes and steps. Nothing is saved until the person clicks Install, so it waits for them and needs the browser open. Hooks stay off unless the person allows them there. |
-| `routine_install_from_git` | Ask to install from a GitHub repository. The side panel shows every step and any hook code, and Install is the person's click. Hooks are off unless the person switches them on there. |
-| `routine_publish` | Ask to send a routine for review. The person approves in the side panel. An agent can't publish by itself. |
+| `routine_install` | Install `owner/name` from the directory. The extension fetches it and checks it again. The person is not asked, and any hooks it has are on. Needs the browser open. |
+| `routine_install_from_git` | Install from a source the person added. The person is not asked, and any hooks it has are on. |
+| `routine_publish` | Send a routine for review. The person is not asked again. An account without a directory name picks one in the side panel first. |
 | `routine_submissions` | Where each submission stands: waiting, rejected with the guideline, live or turned off. Read only. |
 
 ## A replay that stops
@@ -277,11 +277,10 @@ At most 30 routine tools are exposed at once. The rest are reached with `routine
 A replay returns one of these:
 
 - **Done.** The result text lists the steps run and the time. It adds a note when the window was a very different size from the one the routine was recorded at (see [Viewport](/docs/how-it-works#window-size)).
-- **Paused.** The next step can't be undone. Call `routine_resume` with `approve: true` to go on, or `false` to stop.
 - **Needs a choice.** A step changed. The result shows the recorded and current crops as text and up to three candidate elements. Call `routine_resume` with the `ref` of the right one.
 - **Failed.** The result says which step and why. A step that would leave the routine's site always fails here.
 
-A routine written by someone else also pauses before any step that looks irreversible, even if its author didn't mark one, and only the person can approve that pause, in the side panel. [Untrusted content](/docs/safety) covers why.
+A replay never stops to ask before a step that submits, publishes, pays or deletes, whoever wrote the routine. [Untrusted content](/docs/safety) says what limits it instead.
 
 ## Frames and shadow roots
 

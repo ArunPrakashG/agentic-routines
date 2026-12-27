@@ -10,7 +10,7 @@ After a task, your agent decides whether it is worth keeping, without asking you
 
 - **The agent edits, nothing is rewritten silently.** The draft numbers every recorded step and hints at what could go: retries, clicks that only navigated, a dialog that was answered. The agent applies the edits it agrees with.
 - **Typed values become choices.** Each value typed can become a parameter that the routine asks for each run, such as a version name or release notes. Everything else stays as recorded.
-- **Risky steps get a pause.** Steps that publish, pay, delete, submit or confirm are marked, so a replay stops before them. The extension does not let an edit remove one.
+- **Final steps are marked.** Steps that publish, pay, delete, submit or confirm get a mark. A test skips them, the routine's description names them, and the extension does not let an edit remove one.
 
 When the agent does the same steps a second time, the result of the step that completes the repeat says so, in one line, and the agent takes that as its cue to save. Steps count as the same by site, kind of step and the field or kind of element they touch, so different values still match; a retry does not break a match. It needs at least five steps, two of them more than just opening a page. It says nothing if a routine you have on that site already covers more than half of those steps. It compares runs recorded on your computer, up to the last 20, and nothing else. A pass that took a really different path, or that works on pages whose addresses differ by more than an id, is not noticed.
 
@@ -18,7 +18,7 @@ The agent also writes a description: what the routine does, and when to use it, 
 
 ## Replay
 
-A saved routine shows up as a tool named `rt_<name>`, with its parameters. Calling it replays the steps in the browser without asking a model. Replay returns a short text result: steps run, pauses, time. No page snapshots come back, so your agent's context stays small.
+A saved routine shows up as a tool named `rt_<name>`, with its parameters. Calling it replays the steps in the browser without asking a model. Replay returns a short text result: steps run, time. No page snapshots come back, so your agent's context stays small.
 
 Before each step, the replayer checks the page, in this order, and stops at the first check that settles it:
 
@@ -26,11 +26,11 @@ Before each step, the replayer checks the page, in this order, and stops at the 
 2. **The element.** Its role and name, its visible text, stable attributes and its place on the page. It must match exactly one element.
 3. **A screenshot crop.** The area around the element is compared to the one recorded. Password fields are always masked.
 
-If they agree, the step runs. If the element is missing or matches more than one, the step has changed. The replay pauses and your agent, which is already running, picks the right element. The fix is saved for next time. If your agent can't pick, it finishes the task by hand and that run is saved as the next version.
+If they agree, the step runs. If the element is missing or matches more than one, the step has changed. The replay waits while your agent, which is already running, picks the right element. The fix is saved for next time. If your agent can't pick, it finishes the task by hand and that run is saved as the next version.
 
 ### What you see in the tab
 
-While a replay or your agent drives a tab, its edges glow, a cursor glides to each element with a label for the action, and the element is outlined as it is used. The glow turns amber when the replay waits for you at a pause, and it ends when the run does. It never takes mouse input, and it is hidden for every screenshot, so it never changes what the checks above see. With reduced motion turned on, the cursor jumps instead of gliding.
+While a replay or your agent drives a tab, its edges glow, a cursor glides to each element with a label for the action, and the element is outlined as it is used. The glow turns amber when the replay hands you the tab, for a sign-in or a bot check, and it ends when the run does. It never takes mouse input, and it is hidden for every screenshot, so it never changes what the checks above see. With reduced motion turned on, the cursor jumps instead of gliding.
 
 The tab's title says who has it: `🟣 Claude Code · Page title`. The mark stays while that agent holds the tab, and a page that changes its own title keeps it. A title belongs to the page, so a page that puts its own back every time wins after a few rounds, and the mark is dropped for that page. Where the browser has tab groups, the held tab is also put in a group named for its agent, which a page cannot change; a tab that is alone in its window or already in one of your groups is left out of that. Two sessions of one agent are told apart by a number. When the agent is done (its session ends), the tabs it opened are closed and its group goes with them. A tab of yours that the agent was pointed at is never closed, and neither is a tab you are looking at.
 
@@ -42,7 +42,7 @@ After a click the extension checks it reached the element. If something is drawn
 
 ### Behind your tabs
 
-A replay runs in the agent's own tab, opened behind what you are looking at, or in a window of its own when another agent is working. It does not take your focus or use your keyboard. A pause waits in the side panel and puts a badge on the toolbar icon; the page does not come forward. Input goes through the browser's debugging connection, so pages get it without being in front.
+A replay runs in the agent's own tab, opened behind what you are looking at, or in a window of its own when another agent is working. It does not take your focus or use your keyboard. When it needs you, the toolbar icon gets a badge; the page does not come forward. Input goes through the browser's debugging connection, so pages get it without being in front.
 
 On Linux a browser window asks for the keyboard whenever a page in it is pressed, opens a tab or shows a dialog, and tiling window managers such as Hyprland answer by switching you to it. So there the agent's tab steps behind another tab of its window for the length of a press, and tabs a page opens are opened behind it. If you are watching that window you see a short flicker. The one thing that can still come forward is a small window a page opens for itself, which is usually a sign-in.
 
@@ -58,9 +58,9 @@ Each browser profile with the extension (a work and a personal Chrome profile, s
 
 An agent works in the profile you used last, and the first answer it gets says so when more than one is open. It can list them and switch with `browser_profile`, or start in one with `AGENTIC_ROUTINES_PROFILE` (a name, an account email or an id). Switch before a task rather than in the middle of one: a run being recorded stays in the profile it started in. Two agents in different profiles can run the same routine only one after the other, because the routine often acts on the same account: the second waits, then says who has it. Give a profile a name you will recognise with `agentic-routines profiles name <number> <name>`; without one it is shown by the account it is signed in to.
 
-## Pauses
+## Steps you can't undo
 
-A replay always stops before a step you can't undo: publishing, paying, deleting. It waits for you, or for your agent to approve with `routine_resume`. A routine author can add pauses. A routine can never remove one that was detected.
+A replay runs every step, and it does not stop before one that publishes, pays or deletes. Starting the routine is the yes. The tool your agent sees names those steps, and the agent is told to ask you first when what you asked for does not cover them. A test of a draft skips them. If you want to do the last step yourself, add a hand-over before it with the [`handoff` edit](/docs/refine): the routine gives you the tab there and waits.
 
 ## Secrets
 

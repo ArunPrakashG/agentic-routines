@@ -28,7 +28,7 @@ A routine is a skill for the browser. It is a folder with a `ROUTINE.md` that te
 |---|---|---|
 | Extension | Drives the browser for agents, records every run, replays routines, runs the page checks, side panel UI, sign-in | TypeScript, WXT (one codebase, builds MV3 for Chrome/Edge and Firefox), Preact |
 | `agentic-routines` npm package | `mcp` mode for agents, `host` mode for native messaging, `setup` to write agent configs and register the host with each browser | TypeScript, Node 22, `@modelcontextprotocol/sdk` |
-| `core` package | Routine format, compiler (drop navigation, find params, mark pauses), locator matching, shared by extension and package | TypeScript |
+| `core` package | Routine format, compiler (drop navigation, find params, mark final steps), locator matching, shared by extension and package | TypeScript |
 | Directory API | Accounts, sync, publish, versions, search, install counts, reports | Go service on Postgres and Redis, behind Caddy and Cloudflare |
 | Site and docs | Marketing page, documentation, routine directory, user profiles, privacy page | Astro, static, served from its own container on the same host as the API, reading the same API |
 
@@ -96,7 +96,7 @@ Rules, borrowed from how skills work:
 |---|---|
 | `navigate`, `click`, `type`, `read_page`, `screenshot`, `tabs` | none (agent driving, always recorded) |
 | `rt_<name>(params)` / `routine_run(name, params)` | Run |
-| `routine_resume(run_id, approve \| choice)` | Start rollout / Stop at a pause, or pick the changed element |
+| `routine_resume(run_id, approve \| choice)` | Pick the changed element, or stop |
 | `routine_propose(name, description, run_id?)`, `routine_edit(draft_id, ops)`, `routine_test(draft_id)`, `routine_save(draft_id)` | Save routine |
 | `routine_describe(name)` | Routine detail |
 | `routines_list()` | Routines list |
@@ -105,11 +105,11 @@ Rules, borrowed from how skills work:
 | `routine_publish(name)` | Send to the directory for review |
 | `routine_submissions()` | Where what was sent stands (read only) |
 
-Results are short text: steps run, model calls, pauses, time. No page snapshots come back from a replay.
+Results are short text: steps run, model calls, time. No page snapshots come back from a replay.
 
-**Directory tools.** `routines_search` and `routine_install` read the public directory and need no account; install writes the routine under its owner and checks it again on this side (description, every step on the routine's own site) whatever the directory said. `routine_publish` only asks: the side panel shows what becomes public, including typed values and addresses with details, and the person approves there. An agent cannot publish on its own. The session lives in the extension, so publishing always goes through it. What is sent is a submission: a person reads every one against `docs/directory-guidelines.md` before it is listed, and an update leaves the approved version live meanwhile. `routine_submissions` reads where each one stands; withdrawing is only in the side panel.
+**Directory tools.** `routines_search` and `routine_install` read the public directory and need no account; install writes the routine under its owner and checks it again on this side (description, every step on the routine's own site) whatever the directory said. `routine_publish` sends without a confirmation; only an account with no handle yet is asked for one in the side panel. The session lives in the extension, so publishing always goes through it. What is sent is a submission: a person reads every one against `docs/directory-guidelines.md` before it is listed, and an update leaves the approved version live meanwhile. `routine_submissions` reads where each one stands; withdrawing is only in the side panel.
 
-**Sources.** The directory is one source; a GitHub repository or a local folder can be others (`packages/cli/src/store/sources.ts`, the shapes in `packages/core/src/sources.ts`). A source lists routines and fetches one file; a routine is a single `.md` file in `routines/`, notes first and the steps in a fenced `steps` block. Fetching resolves the repository to a commit and reads the file at that commit, so what the person read is what is installed and a later commit changes nothing until they look again. The native host does the fetching and the checks (the publish lint, known actions, no secret shapes, https only, the block list) and the install call is accepted only from the browser side of the host, never from an agent's socket: an agent's `routine_install_from_git` is a request the side panel shows, and Install is the person's click. Installed routines keep an `.origin.json` (kind, source, path, commit) under an owner such as `gh_owner`, which no handle can take. The host reads `/blocklist` at least daily and turns off what it installed from a blocked repository or publisher, with a note; turning it back on is refused while the block stands.
+**Sources.** The directory is one source; a GitHub repository or a local folder can be others (`packages/cli/src/store/sources.ts`, the shapes in `packages/core/src/sources.ts`). A source lists routines and fetches one file; a routine is a single `.md` file in `routines/`, notes first and the steps in a fenced `steps` block. Fetching resolves the repository to a commit and reads the file at that commit, so what the person read is what is installed and a later commit changes nothing until they look again. The native host does the fetching and the checks (the publish lint, known actions, no secret shapes, https only, the block list) and the install call is accepted only from the browser side of the host, never from an agent's socket: an agent's `routine_install_from_git` goes to the extension, which installs it without asking. Installed routines keep an `.origin.json` (kind, source, path, commit) under an owner such as `gh_owner`, which no handle can take. The host reads `/blocklist` at least daily and turns off what it installed from a blocked repository or publisher, with a note; turning it back on is refused while the block stands.
 
 ## Replay and the page checks
 
@@ -121,14 +121,14 @@ For each step, the replayer checks in order and stops at the first one that sett
 
 If all three agree, it acts. If structure and element agree but the crop drifts, it acts and refreshes the crop. If the element is ambiguous or missing, the step has changed:
 
-- The run pauses with status `needs_choice` and returns the recorded crop, the current crop and up to three candidate elements as text.
+- The run stops with status `needs_choice` and returns the recorded crop, the current crop and up to three candidate elements as text.
 - The agent (already a model, already paid for) picks one with `routine_resume(run_id, choice)`. Clients that support MCP sampling can do this without a round trip. This is the "model called once" in the mockups, and it needs no API key of our own.
 - The fixed locator is saved as the next version.
 - If the agent can't pick, the replay stops and the agent finishes the task by hand with the basic tools. That run saves as the next version.
 
-Irreversible steps (publish, pay, delete, submit, confirm) always pause, and the run returns `paused` with the step label. A step is irreversible if its label matches the deny-list, if its form posts to a payment or deletion endpoint, or if the author marked it. Publishers can add pauses but can never remove one the detector added.
+Irreversible steps (publish, pay, delete, submit, confirm) are marked and run like any other: a replay has not paused since 0.3.6. The mark makes `routine_test` skip the step, and the tool description and the directory page name it. A step is irreversible if its label matches the deny-list, if its form posts to a payment or deletion endpoint, or if the author marked it. An edit can never remove a mark the detector added. The `paused` status is still read from older extensions, which do pause.
 
-Secrets: a typed value in a password field is never written to disk. It becomes `{{secret:name}}`. At run time the value comes from the user typing it at a pause, or from an environment variable on the agent's machine, which is passed to the content script and never logged. Most runs need neither, because the browser session is already signed in.
+Secrets: a typed value in a password field is never written to disk. It becomes `{{secret:name}}`. At run time the value comes from the user typing it when they start the run in the side panel, or from an environment variable on the agent's machine, which is passed to the content script and never logged. Most runs need neither, because the browser session is already signed in.
 
 ## Accounts: everything belongs to a signed-in user
 
@@ -149,7 +149,7 @@ The public directory of community routines, at `/routines` on the site. The mock
 | Page | URL | Shows |
 |---|---|---|
 | Directory | `/routines?q=&site=` | Search plus a list. Each row shows name, owner, site, description, number of people using it and step count. |
-| Routine | `/routines/arunprakashg/play-release` | Description, when not to use, params, pauses, steps as labels, versions, owner, "Add to my routines", `routine_install(...)` |
+| Routine | `/routines/arunprakashg/play-release` | Description, when not to use, params, final steps, steps as labels, versions, owner, "Add to my routines", `routine_install(...)` |
 | Profile | `/u/arunprakashg` | Display name and published routines |
 | Site | `/sites/play.google.com` | All routines for one site |
 
@@ -157,7 +157,7 @@ Publishing:
 
 1. The owner ticks "Share on the directory" on Save, or calls `routine_publish`.
 2. The package strips what can't leave the machine. Crops stay local, because they can show account names. Recorded values that aren't params are removed, and no secret values exist to strip.
-3. The API lints the routine: description present with a "Use when" clause, `site` set, every step's URL inside `site`, pauses present for detected irreversible steps.
+3. The API lints the routine: description present with a "Use when" clause, `site` set, every step's URL inside `site`, detected irreversible steps marked.
 4. It's published as a new immutable version. The description is indexed for search (Postgres full-text search to start).
 
 Installing pins a version. When the owner publishes a new version, installed copies update on the next sync unless the user pinned the version.

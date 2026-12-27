@@ -1,6 +1,6 @@
 # The side panel
 
-The extension's side panel is where you see what agents do, save and run routines yourself, and decide what an agent may not decide alone. Open it from the toolbar button.
+The extension's side panel is where you see what agents do, and where you save and run routines yourself. Open it from the toolbar button.
 
 ## First start
 
@@ -28,7 +28,7 @@ Do a task yourself and save it the same way an agent's run is saved. Press **Rec
 - **Name**: lowercase letters, numbers and dashes. It becomes the tool `rt_<name>`.
 - **When to use**: what it does, then "Use when …" in the words a person would say, at least 20 characters. Agents choose by this.
 - **Asked each run**: the values that become parameters, with the example seen while recording. The cross next to one keeps the recorded value instead.
-- The steps, with **direct URL** on a click-through that became an address, and which steps pause first.
+- The steps, with **direct URL** on a click-through that became an address, and which steps submit, publish, pay or delete.
 - **Submit to the directory for review**, if you are signed in.
 - **Discard** throws the run away.
 
@@ -38,7 +38,7 @@ Do a task yourself and save it the same way an agent's run is saved. Press **Rec
 
 While it runs the panel shows the steps, the time, how long it has gone with no model calls, and any step that changed and was fixed. **Stop**, or `Esc`, ends it.
 
-At a pause the panel shows what the next step does. **Approve**, or `Ctrl+Enter` (`Cmd+Enter` on a Mac), goes on; `Esc` says no. A pause an agent asked about can also be answered in the agent's own window.
+A run does not stop before a step that submits, publishes, pays or deletes. Press **Stop** if you did not mean to start it.
 
 ## Tabs lent to agents
 
@@ -55,24 +55,19 @@ When an agent needs you for a sign-in, a code or a payment, it hands you the tab
 | REC | Recording a demo. |
 | WAIT | An agent handed you this tab. |
 | ON | This tab is lent to agents. |
-| 1 | Something waits for you: a paused run, a publish to approve, or an install to read. |
+| 1 | Something waits for you, such as picking a directory name before a routine is sent. |
 
 ## Account menu
 
 Signing in is optional. Recording, running and editing routines never need an account. You need one to publish to the directory.
 
 - **Sign in** with Google, GitHub or Microsoft, or with an email address and a password. For email, the panel mails a 6-digit code to show the address is yours, then you choose a password of at least 10 characters. **New here, or forgot your password?** does the same for a new account or a forgotten password. Too many wrong passwords locks sign-in for 15 minutes.
-- **Sources**: where routines come from. Turn the directory on or off, and each repository or folder. Open one to see its routines, any problems in its `config.routine`, and **Review** for each routine before you install it. **Remove this source** takes it away. Add a GitHub repository or a folder on this computer. A project's own folder shows as Project. See [Routine repositories](repositories.md).
+- **Sources**: where routines come from. Turn the directory on or off, and each repository or folder. Open one to see its routines, any problems in its `config.routine`, and **Install** for each routine. **Remove this source** takes it away. Add a GitHub repository or a folder on this computer. A project's own folder shows as Project. See [Routine repositories](repositories.md).
 - **Settings**: where agent tabs open, tab groups, when an agent's untouched tab closes, the agent's cursor, hand-over notifications and input at a person's pace ([Settings and status](tools.md#settings-and-status)). Pairing with [a browser on another computer](remote.md) is here too.
 - **Your submissions**: what you sent to the directory and where each stands. Withdraw one that waits for review, or **Take down** one that is live ([Sharing and publishing](sharing.md)).
 - **Sign out**.
 - **Delete account**: deletes your account, its sign-ins and everything you published, after you confirm. Your routines on this computer stay.
 
-## Approvals
+## What runs without asking
 
-Some things wait for you in the panel whatever an agent says:
-
-- publishing a routine, with the list of values that become public
-- installing a routine from the directory, a repository or a folder, after you read its steps
-- allowing a routine's hooks, after you read the code
-- a step that looks irreversible in someone else's routine
+Nothing in the panel has to be approved. When an agent installs a routine, sends one for review or runs one, it happens at once, and the routine's hooks are on as soon as it is installed. A run does every step, including one that submits, publishes, pays or deletes. [Safety](safety.md#approvals) says what limits an agent instead.

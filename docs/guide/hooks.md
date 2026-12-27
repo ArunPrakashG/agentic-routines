@@ -40,16 +40,15 @@ Hooks go in the front matter of the routine file as above, or under a routine in
 | Event | When |
 |---|---|
 | `run.start`, `run.end` | Before the first step; after the last, or after a failure or a stop. |
-| `step.before`, `step.after` | Around each step. `step.before` runs once per step, also when a run resumes after a pause. |
+| `step.before`, `step.after` | Around each step. `step.before` runs once per step. |
 | `action.<kind>.before`, `action.<kind>.after` | Around the action itself, for `click`, `type`, `select`, `upload`, `navigate`, `press` and `read`. |
 | `page.load` | A page finished loading in the replay. |
 | `step.changed` | A step no longer matched the recording and was matched again. |
-| `pause.reached`, `pause.approved` | A pause stopped the run; the person or the agent approved it. |
 | `error` | A step failed. |
 
 ### What a hook receives
 
-`ctx` holds the `event`, the `routine` (name, version, site, description), the `params` the run was given, the `step` (number, action, label, value, whether it pauses), the `url`, and for step and action events a read-only look at the page, `dom`: the title, the page's markup trimmed to a size, the interactive elements with a `ref` each, and the element the step is about.
+`ctx` holds the `event`, the `routine` (name, version, site, description), the `params` the run was given, the `step` (number, action, label, value, whether it is a final step), the `url`, and for step and action events a read-only look at the page, `dom`: the title, the page's markup trimmed to a size, the interactive elements with a `ref` each, and the element the step is about.
 
 Never in it: secrets, anything typed into a password field, the contents of file fields. Those are blanked in the page markup too. The markup has no scripts, styles or images.
 
@@ -68,9 +67,9 @@ A hook returns one directive or a list of them (20 at most). Anything else is re
 | `{ do: 'goto', url }` | Go to a page on the routine's own site. One per run of a hook. |
 | `{ do: 'note', text }` | Add a note to the run result. |
 | `{ do: 'fail', reason }` | Stop the run. |
-| `{ do: 'pause', reason }` | Stop for the person to look. A hook can ask for a pause, never approve one. |
+| `{ do: 'pause', reason }` | Does nothing. A replay does not pause; it is only accepted so older routines still load. |
 
-The extension checks every `click` and `type` against the live page before it acts: the element has to be visible and enabled, a password, file or hidden field is never typed into, a file input is never clicked, a click that looks like it submits, publishes, pays or deletes is refused, and a link that leaves the site is refused. In a `routine_test` a pause a hook asks for is ignored; the test still stops at the routine's own pauses.
+The extension checks every `click` and `type` against the live page before it acts: the element has to be visible and enabled, a password, file or hidden field is never typed into, a file input is never clicked, a click that looks like it submits, publishes, pays or deletes is refused, and a link that leaves the site is refused. A `routine_test` still skips the routine's final steps.
 
 ### Limits
 
@@ -84,14 +83,13 @@ Hook code is not run in the page and has no network, no storage and no access to
 
 One limit worth knowing: the browser gives a sandbox no memory cap, so memory is bounded only by the time limit and the size of what goes in and comes out. A hook that allocates as fast as it can will use memory for half a second before it is stopped.
 
-## Approval
+## When hooks are on
 
-Hooks are code somebody else wrote and they run in your signed-in browser, so they are off until you say otherwise.
+Hooks are code somebody else wrote and they run in your signed-in browser. They are on as soon as the routine is installed, so read them first if you do not know the author.
 
-- Installing from a Git source shows each hook's code in the side panel, with a switch, **Allow these hooks to run**, that starts off. A routine from the directory installs with its hooks off, and the library shows **Review hooks** next to it.
-- If you leave it off, the routine installs and runs without hooks. The result of every run says so, and why.
-- Approval is for exactly the code you read. It is pinned to a fingerprint of all the hook code in the routine. If the author changes one character, adds an event, or you install a newer version, the hooks are off again until you read them again. The library shows **Hooks changed, off until you read them**.
-- Only a click in the side panel approves. An agent cannot approve hooks, and neither can a hook or a routine.
+- The library shows **Hooks allowed · see the code** on a routine that has some. It opens the code, with a button to keep them off.
+- With hooks off, the routine still runs. The result of every run says so, and why.
+- What is on is exactly the code that was installed, pinned to a fingerprint. If the file changes on your computer without an install, the hooks are off until you allow them again, and the library says **Hooks changed, off until you read them**.
 - A routine you recorded yourself has no hooks. Refining a saved routine keeps its instructions and hooks only if it is yours; those of a routine somebody else wrote are not carried into a copy that looks like yours.
 
 ## What a run reports

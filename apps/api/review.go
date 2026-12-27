@@ -24,7 +24,7 @@ var (
 	placeholder = regexp.MustCompile(`^\{\{[a-z0-9_:]+\}\}$`)
 	// Things that look like a key, token or password someone typed in while recording.
 	secretShape = regexp.MustCompile(`(?i)(sk-[a-z0-9_-]{16,}|gh[pousr]_[a-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[a-z0-9-]{10,}|eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}\.|-----BEGIN [A-Z ]*PRIVATE KEY|[a-f0-9]{40,})`)
-	// Steps that are hard to take back. Leaving one without a pause is worth a second look.
+	// Steps that are hard to take back. One that is not marked is worth a second look.
 	finalWords = regexp.MustCompile(`(?i)\b(delete|remove|pay|purchase|buy|order|send|submit|publish|post|transfer|confirm|cancel|unsubscribe|deactivate|close account)\b`)
 )
 
@@ -281,9 +281,9 @@ func autoChecks(name string, in routineIn) []checkResult {
 		out = append(out, checkResult{"typed", "pass", "Every typed value is filled in by the person who runs it.", ""})
 	}
 	if len(unpaused) > 0 {
-		out = append(out, checkResult{"pauses", "warn", "Steps " + strings.Join(unpaused, ", ") + " read like a final action and do not pause first.", "No pause before a final step"})
+		out = append(out, checkResult{"pauses", "warn", "Steps " + strings.Join(unpaused, ", ") + " read like a final action and are not marked as one. Check that the description says so.", "Final step not marked"})
 	} else {
-		out = append(out, checkResult{"pauses", "pass", "Nothing that reads like a final action runs without a pause.", ""})
+		out = append(out, checkResult{"pauses", "pass", "Every step that reads like a final action is marked.", ""})
 	}
 	return out
 }

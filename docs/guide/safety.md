@@ -29,7 +29,7 @@ This is a filter, and filters miss things. A reworded order will not be marked. 
 
 ## Approvals
 
-There are none. A replay runs every recorded step, including send, submit, delete, pay and publish. Installing from Git or the directory, publishing, and a routine's hooks take effect without a click. `agentic-routines session allow` and `session write` change a session at once, and the `session_allowlist` tool can widen a session. A test of a draft still skips steps that would pause, so it never submits or deletes.
+There are none. A replay runs every recorded step, including send, submit, delete, pay and publish. Installing from Git or the directory, publishing, and a routine's hooks take effect without a click. `agentic-routines session allow` and `session write` change a session at once, and the `session_allowlist` tool can widen a session. A test of a draft skips the steps that submit, publish, pay or delete. The tool an agent sees for a routine names those steps.
 
 Treat every routine you run or install as code that acts as you. The limits below are what remains.
 
@@ -87,11 +87,11 @@ What this cannot do: a site you trust can still misuse what you type, and a pict
 
 ## Connecting Playwright
 
-`cdp_endpoint` hands an agent a local CDP address on the person's own browser. A script through it can do on the session's tabs anything a person could, and it is not recorded, and no pause stops it. It is held to the session's tabs and sites, cannot clear data or close the browser, and goes when the agent that asked for it goes. Treat the token like a password. A program on the same machine that has it, and a program that can read the socket, can use it.
+`cdp_endpoint` hands an agent a local CDP address on the person's own browser. A script through it can do on the session's tabs anything a person could, and it is not recorded, and nothing asks before it acts. It is held to the session's tabs and sites, cannot clear data or close the browser, and goes when the agent that asked for it goes. Treat the token like a password. A program on the same machine that has it, and a program that can read the socket, can use it.
 
 ## Running code on a page
 
-`execute` runs code an agent wrote. It has no Node, no network modules, no `import` and no file access beyond `files.write`, and a loop that never yields gets stopped. None of that is a security boundary, as V8 contexts are not one. What the extension holds to is that it reaches only the session's tabs, a read-only session cannot use it, and it cannot read a tab where a stored secret was typed. No pause stops it, so an agent you would not let click on a site should not have this tool either.
+`execute` runs code an agent wrote. It has no Node, no network modules, no `import` and no file access beyond `files.write`, and a loop that never yields gets stopped. None of that is a security boundary, as V8 contexts are not one. What the extension holds to is that it reaches only the session's tabs, a read-only session cannot use it, and it cannot read a tab where a stored secret was typed. Nothing asks before it acts, so an agent you would not let click on a site should not have this tool either.
 
 ## What an agent should do
 

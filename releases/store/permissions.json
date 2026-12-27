@@ -4,7 +4,7 @@
   "scripting": "Injects the content script into pages that were open before the extension loaded, so recording and replay work without a reload.",
   "storage": "Keeps settings, the list of recent runs and the signed-in session on this device.",
   "identity": "Runs the Google sign-in window. Sign-in is optional and is only used to tie routines to an account.",
-  "sidePanel": "Shows the Agentic Routines panel: the saved routines, what the agent has recorded, and the replay controls where the person approves a paused step.",
+  "sidePanel": "Shows the Agentic Routines panel: the saved routines, what the agent has recorded, and the controls of a running replay.",
   "webNavigation": "Lists the frames in a tab, so an agent can read and act inside an embedded form or editor the same way a person does, and leave out frames a person cannot see.",
   "webRequest": "Reads which address a page was really loaded from, only while a tab is in a session the user limited to named sites, so that a listed site that turns out to live on a private address is left at once. Nothing is changed or blocked through this permission and nothing is sent anywhere.",
   "declarativeNetRequestWithHostAccess": "Stops a tab in a session the user limited to named sites from going to any other site, including through a redirect. Each rule covers one tab and is removed when the session lets go of it.",

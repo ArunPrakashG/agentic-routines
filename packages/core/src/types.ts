@@ -84,7 +84,7 @@ export interface Step {
   page?: PageFingerprint;
   /** 64-bit dHash of the area around the element, hex. Absent for password fields. */
   crop?: string;
-  /** Replay stops here and waits for approval. */
+  /** A step that submits, publishes, pays or deletes ('auto'), or one the author marked. A test skips it; a replay runs it without asking. */
   pause?: 'auto' | 'author';
   /** Click whatever is first in the list now, not the item that was recorded, or in a loop over elements the one this pass is on. */
   pick?: 'first' | 'each';
@@ -162,7 +162,7 @@ export interface RoutineMeta {
   expect?: Expect;
   /** The repository the routine came from and what its config.routine tells the agent about the repository as a whole. */
   repo?: { name: string; instructions?: string };
-  /** Code that runs on events during a replay, in a sandbox, and answers with directives. Off until the person approves it. */
+  /** Code that runs on events during a replay, in a sandbox, and answers with directives. */
   hooks?: Hooks;
 }
 

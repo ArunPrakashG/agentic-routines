@@ -50,7 +50,7 @@ export default defineBackground(() => {
     if (method === 'directory.publish') return askToPublish(p.id, agent.agentName(p.agent));
     // The status of what the person sent. Reading only: an agent cannot approve, withdraw or change any of it.
     if (method === 'directory.submissions') return directory.mine();
-    // An agent can ask. The person reads the steps and clicks Install in the panel; nothing is installed before that.
+    // Installs at once when an agent asks; the panel shows what is going on.
     if (method === 'git.install') return askToInstall(String(p.source), String(p.path), agent.agentName(p.agent));
     // The same for the directory. Only the id comes from the agent; the routine is fetched here.
     if (method === 'directory.install') return askToInstallFromDirectory(String(p.id), agent.agentName(p.agent));
@@ -90,7 +90,7 @@ export default defineBackground(() => {
   let routines: (Omit<PanelState['routines'][number], 'hooks'> & { hooks?: { count: number; hash: string } })[] = [];
   let recording: { runId: string; tabId: number } | undefined;
 
-  // A routine waiting for the person to say yes to making it public. An agent can ask; only the panel can approve.
+  // A routine being sent for review. It only waits when the account still has to pick a directory name.
   let publishing: { routine: Routine; card: directory.PublishCard; waiter?: { ok: (v: unknown) => void; no: (e: Error) => void } } | undefined;
   type Published = Record<string, { as: string; version: number }>;
 
@@ -106,7 +106,7 @@ export default defineBackground(() => {
 
 
   async function beginInstall(source: string, path: string, by?: string, waiter?: Waiter) {
-    if (installing) throw new Error('Another routine is waiting for the user to approve installing it. Try again after that.');
+    if (installing) throw new Error('Another routine is being installed. Try again in a moment.');
     const card = await git.preview(source, path, by);
     installing = { card, waiter };
     badge();
@@ -119,7 +119,7 @@ export default defineBackground(() => {
   }
 
   async function beginDirectoryInstall(id: string, by: string, waiter: Waiter) {
-    if (installing) throw new Error('Another routine is waiting for the user to approve installing it. Try again after that.');
+    if (installing) throw new Error('Another routine is being installed. Try again in a moment.');
     const { card, routine } = await git.directoryPreview(id, by);
     installing = { card, waiter, routine };
     badge();
@@ -178,7 +178,7 @@ export default defineBackground(() => {
   }
 
   async function beginPublish(id: string, by?: string, waiter?: NonNullable<typeof publishing>['waiter']) {
-    if (publishing && !publishing.card.done) throw new Error('Another routine is waiting for the user to approve publishing it. Try again after that.');
+    if (publishing && !publishing.card.done) throw new Error('Another routine is still being sent for review. It may be waiting for the user to pick a directory name in the side panel.');
     const account = await auth.account();
     if (!account) throw new Error('The user is not signed in. Ask them to sign in from the Agentic Routines side panel.');
     const r = await native.call<Routine & { owner: string }>('store.read', { id });
@@ -197,7 +197,7 @@ export default defineBackground(() => {
     if (!publishing.card.needsHandle) await decidePublish(true);
   }
 
-  /** Called by an agent: answers once the person approved in the panel and it is live, or said no. */
+  /** Called by an agent: answers once it was sent. */
   function askToPublish(id: string, by: string) {
     return new Promise((ok, no) => beginPublish(id, by, { ok, no }).catch(no));
   }

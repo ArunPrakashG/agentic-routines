@@ -564,7 +564,7 @@ function Sources({ back }: { back: () => void }) {
                           <span class="meta">{e.site}{e.hooks ? ` · ${e.hooks} ${e.hooks === 1 ? 'hook' : 'hooks'}` : ''}</span>
                         </div>
                         <button class="btn btn-secondary sm" type="button" onClick={() => send({ t: 'gitPreview', source: x.id, path: e.path }).then(back, (er) => setError(er.message))}>
-                          Review
+                          Install
                         </button>
                       </div>
                     ))}
@@ -628,7 +628,7 @@ function HooksReview({ r }: { r: NonNullable<PanelState['hooksReview']> }) {
         <span class="title mono">{r.name}</span>
         <div class="warnbox" role="note">
           <span class="wt">Code written by someone else</span>
-          <span class="meta">Hooks run on events while this routine replays. They run in a sandbox with no network, and can only ask the extension to skip a step, fill a value, click, type, wait, go to a page on this site, leave a note, stop or pause. They cannot approve a pause.</span>
+          <span class="meta">Hooks run on events while this routine replays. They run in a sandbox with no network, and can only ask the extension to skip a step, fill a value, click, type, wait, go to a page on this site, leave a note or stop.</span>
         </div>
         {r.state === 'off' && <span class="meta" style={{ whiteSpace: 'normal' }}>Off until you allow them. If the code changes, you are asked again.</span>}
         <HookCode hooks={r.hooks} />
@@ -679,7 +679,7 @@ function InstallGit({ card }: { card: GitCard }) {
         </div>
         <div class="facts">
           <span><b>{card.steps.length}</b> steps</span>
-          <span><b>{card.pauses}</b> {card.pauses === 1 ? 'pause' : 'pauses'}</span>
+          <span><b>{card.pauses}</b> {card.pauses === 1 ? 'final step' : 'final steps'}</span>
           <span><b>{card.params.length}</b> {card.params.length === 1 ? 'input' : 'inputs'}{card.params.length ? `: ${card.params.join(', ')}` : ''}</span>
         </div>
         <section class="gsteps" aria-label="Steps">
@@ -688,7 +688,7 @@ function InstallGit({ card }: { card: GitCard }) {
               <span class="n">{x.n}</span>
               <span>{x.action}</span>
               <span class="t">{x.action === 'navigate' ? (x.url ?? x.value ?? x.label) : x.action === 'type' || x.action === 'select' ? (x.value ?? x.label) : x.label}</span>
-              {x.pause && <span class="tag warn">pause</span>}
+              {x.pause && <span class="tag warn">final</span>}
             </div>
           ))}
           {card.steps.length > 4 && (
@@ -914,7 +914,7 @@ const GUIDELINES: Record<string, string> = {
   G1: 'One clear job',
   G2: 'Stay on one site',
   G3: 'Nothing personal or secret',
-  G4: 'Pause before what cannot be undone',
+  G4: 'Say what cannot be undone',
   G5: 'No harm or deception',
   G6: 'Respect the site and the person',
   G7: 'Be honest about who made it',
@@ -1399,8 +1399,7 @@ function Save({ s, runId, back }: { s: PanelState; runId: string; back: () => vo
           </div>
           {pauses.map((p) => (
             <div class="note" key={p.n}>
-              <PauseIcon />
-              Pauses before step {p.n}, {p.label}
+              Step {p.n}, {p.label}, runs without asking
             </div>
           ))}
         </section>
