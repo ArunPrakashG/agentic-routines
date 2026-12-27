@@ -124,7 +124,7 @@ Routines from a repository are not reviewed by this project. The side panel show
 The [website](https://agenticroutines.arunprakashg.com) has the docs, the directory of shared routines and the numbers from the benchmark. It is built from [`apps/site`](apps/site).
 
 <p align="center">
-  <img src="docs/images/site.webp" width="800" alt="The home page of the website: a headline, the list of agents it works with, and a chart of cost over 30 runs of the same task, by hand and with Agentic Routines.">
+  <img src="docs/images/site.webp" width="800" alt="The top of the website: the headline “Your agent does the chore once. After that, it’s a replay.” beside a replayed routine, with its time, tokens and cost against the same task by hand.">
 </p>
 
 ## Repository

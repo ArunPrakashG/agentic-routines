@@ -1,0 +1,16 @@
+---
+// A strip of printed steps, folded like fanfold paper: each sheet hangs from the bottom edge of the one before it.
+interface Props {
+  sheets: [verb: string, what: string][][];
+  level?: number;
+  start?: number;
+}
+const { sheets, level = 0, start = 1 } = Astro.props;
+const [sheet, ...rest] = sheets;
+---
+<div class={`pan p${level}`}>
+  <ol class="sheet" start={start}>
+    {sheet.map(([verb, what], i) => <li><span class="no">{start + i}</span><b>{verb}</b><span>{what}</span></li>)}
+  </ol>
+  {rest.length > 0 && <Astro.self sheets={rest} level={level + 1} start={start + sheet.length} />}
+</div>
