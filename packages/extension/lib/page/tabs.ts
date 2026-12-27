@@ -1,7 +1,7 @@
 import type { ContentMsg } from '../../entrypoints/content';
 import { platform } from '../platform';
 import { dialogOn, unlessDialog } from './dialogs';
-import { cancelSession, handedOver, onHandoffChange } from './handoff';
+import { cancelSession, guiding, handedOver, onHandoffChange } from './handoff';
 import { settings, watchSettings } from './settings';
 import { windowsTakeFocus } from './quiet';
 import { guardTab, listed, notListed, policyOf, unguardTab, wasRefused, watchPolicies } from './policy';
@@ -382,7 +382,7 @@ export async function agentTabId(session: string = USER, requested?: number): Pr
   }
   const wanted = requested ?? tabOf.get(session);
   // It is the person's until they give it back, and a click from here must not be what gives it back.
-  if (wanted !== undefined && handedOver(wanted)) throw new Error(`Tab ${wanted} is with the user: a hand-over is waiting for them. Call handoff again to wait for it, and do nothing in that tab until it returns.`);
+  if (wanted !== undefined && handedOver(wanted)) throw new Error(`Tab ${wanted} is with the user: ${guiding(wanted) ? 'a guide is up. Call guide again, with no steps,' : 'a hand-over is waiting for them. Call handoff again'} to wait for it, and do nothing in that tab until it returns.`);
   if (requested !== undefined) {
     await browser.tabs.get(requested).catch(() => {
       throw new Error(`There is no tab ${requested}. Call tabs to see the open ones.`);

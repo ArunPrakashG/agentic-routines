@@ -1,5 +1,6 @@
 import { resolve, type Locator, type RecordedEvent, type Spot } from '@agentic-routines/core';
 import { hideCard, showCard, type CardText } from '../lib/page/card';
+import { hideGuide, showGuide, type GuideShow } from '../lib/page/guide';
 import { challengeHere } from '../lib/page/challenge';
 import { hiddenWhy } from '../lib/page/hidden';
 import { clearStale, lock } from '../lib/page/lock';
@@ -46,6 +47,7 @@ export type ContentMsg =
   | { t: 'veil'; on: boolean; hold?: boolean }
   | { t: 'lock'; label: string | null; ttl?: number }
   | { t: 'card'; show: CardText | null }
+  | { t: 'guide'; show: GuideShow | null }
   | { t: 'challenge' }
   | { t: 'record'; on: boolean };
 
@@ -156,6 +158,18 @@ function ownKind(target: Locator): Element[] {
   const same = deepAll(target.tag);
   if (same.length <= 50) for (const el of same) out.add(el);
   return [...out].filter((el) => el.tagName.toLowerCase() === target.tag && visible(el));
+}
+
+/** What a recorded element is on the page as it is now. */
+function lookFor(target: Locator, wide?: boolean) {
+  // A place on something with no name, like a canvas, is looked for among its own kind as well as the controls.
+  // So is something with no role at all: it was recorded because a page made it clickable, or found by its words.
+  const plain = target.role === 'generic';
+  const own = wide || plain ? ownKind(target) : [];
+  const els = [...new Set([...interactive(), ...own, ...(plain ? plainClickables() : [])])];
+  const res = resolve(target, els.map((el) => ({ item: el, loc: describe(el) })));
+  if (res.kind !== 'found' && own.length === 1 && !target.name) return { kind: 'found' as const, item: own[0], score: 0 };
+  return res;
 }
 
 // Frames that have said hello, by what they said. The page sees the message too, but it cannot make it come from another frame.
@@ -283,13 +297,7 @@ export default defineContentScript({
             break;
           }
           case 'resolve': {
-            // A place on something with no name, like a canvas, is looked for among its own kind as well as the controls.
-            // So is something with no role at all: it was recorded because a page made it clickable, or found by its words.
-            const plain = msg.target.role === 'generic';
-            const own = msg.wide || plain ? ownKind(msg.target) : [];
-            const els = [...new Set([...interactive(), ...own, ...(plain ? plainClickables() : [])])];
-            let res = resolve(msg.target, els.map((el) => ({ item: el, loc: describe(el) })));
-            if (res.kind !== 'found' && own.length === 1 && !msg.target.name) res = { kind: 'found', item: own[0], score: 0 };
+            const res = lookFor(msg.target, msg.wide);
             const cand = (r: { item: Element; score: number }) => ({ ref: refOf(r.item), role: describe(r.item).role, name: accessibleName(r.item), score: r.score, rect: rectOf(r.item) });
             if (res.kind === 'found') send({ ok: { kind: 'found', view: viewport(), disabled: res.item.hasAttribute('disabled') || res.item.getAttribute('aria-disabled') === 'true', ...cand({ item: res.item, score: res.score }) } });
             else send({ ok: { kind: res.kind, view: viewport(), candidates: res.ranked.map(cand) } });
@@ -464,6 +472,16 @@ export default defineContentScript({
           case 'card':
             if (msg.show) showCard(msg.show);
             else hideCard();
+            send({ ok: true });
+            break;
+          case 'guide':
+            if (msg.show) {
+              glow('off');
+              showGuide(msg.show, (target) => {
+                const res = lookFor(target, true);
+                return res.kind === 'found' ? res.item : undefined;
+              });
+            } else hideGuide();
             send({ ok: true });
             break;
           case 'challenge':

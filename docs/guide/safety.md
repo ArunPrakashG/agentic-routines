@@ -48,6 +48,8 @@ Clicking the toolbar button on a website's tab lends it to agents and opens the 
 
 A tab handed to the person with `handoff` is theirs: no tool or replay can touch it until they click the card or the toolbar button. The card is in a closed shadow root and only a real click counts, so a page can neither fake it nor read it, and an agent's own click is refused. A bot check or refusal page is reported and handed over. Nothing in Agentic Routines tries to solve or get past one.
 
+A tab with a `guide` on it is the person's in the same way, and its card is guarded the same way. The words on it are the agent's, so the card always says which agent is speaking. The agent learns which step they reached and the address they ended on.
+
 ## Sessions limited to named sites
 
 A session started with `hosts` is held to those sites and their subdomains, by the extension. An address off the list is refused. A redirect off it is stopped by a block rule on that tab before the request leaves the browser. A popup off it is closed. The tab list shows the session only the sites it may use.

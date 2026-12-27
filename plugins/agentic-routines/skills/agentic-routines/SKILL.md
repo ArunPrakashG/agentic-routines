@@ -26,6 +26,8 @@ Do the task yourself, page by page, with `script`: one call opens the page and p
 
 When you reach a login, a one-time code, a payment or a bot check (`navigate` and `read_page` say so), call `handoff` with what you need the user to do. It waits until they give the tab back. Never try to get past a bot check or captcha yourself.
 
+When the user wants to be shown how to do something, or to do it with their own hands, read the page and call `guide` with one step for each thing, in order: `text` says what to do there and `ref` is what to point at. The page dims around each thing in turn and the call waits until they are through. End at a step that leaves the page, read the next one and call it again.
+
 Only when you already know a page and have many small actions to do on it, such as reading a long table, `execute` runs Playwright code on it. Do not start there: you cannot write code for a page you have not read, and `execute` cannot become a routine.
 
 ### Afterwards
