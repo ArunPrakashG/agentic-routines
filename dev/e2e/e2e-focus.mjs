@@ -184,6 +184,7 @@ await stays('its click', async () => {
   const p = (await callOn(other, 'read_page')).text;
   return callOn(other, 'click', { ref: refFor(p, /“Count me”/) });
 });
+await stays('a guide it shows', () => callOn(other, 'guide', { steps: [{ text: 'Count yourself in.' }], wait_seconds: 5 }), (r) => /still up/.test(r.text));
 await stays('the second agent leaving', async () => (await other.close(), { error: false }));
 const file = join(DIR, 'note.txt');
 writeFileSync(file, 'x');

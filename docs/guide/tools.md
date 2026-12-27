@@ -15,6 +15,7 @@ Your agent works in its own tab unless told otherwise. Everything it does with t
 | `read_network_requests` | What the page sent since the first call on that tab: method, address, status, type. |
 | `session_adopt` | Work in a tab the person lent with the toolbar button, by id or address. It cannot be closed, and they can take it back at any moment. Recorded like any other work. |
 | `handoff` | Give the tab to the person for a login, a one-time code, a payment or a bot check. A card on the page says who asks, why and on which site, and the toolbar button says WAIT. Only their click on the card or the button gives it back. The call waits with no model calls, and no tool can touch that tab meanwhile. What they type never reaches the agent. Recorded as a step. |
+| `guide` | Show the person how to do something themselves. The page dims around one thing at a time, with a card beside it that says what to do there. A step on a button or link goes on when they click it, any other when they press Next, and they can go back or stop. The tab is theirs until the end, as with `handoff`, and what they type never reaches the agent. Steps point at things by ref on the page that is open; for the next page the agent reads it and calls again. It cannot point inside a frame. Recorded as a hand-over with the same words. |
 | `close_tab` | Close a tab you opened, or that a page opened because of what you did. Any other tab stays open. Not recorded. |
 | `navigate` | Open an address in the agent tab. Pass `force` to leave a page that asks first. If an installed routine handles the page, it adds a hint line (see [Finding a routine first](#finding-a-routine-first)). |
 | `read_page` | The page as an outline of roles and names. Interactive elements get a ref such as `ref_12`. Text a person can't see is left out. It waits up to 3 seconds for a page that is still drawing itself (`wait` changes that). The result is wrapped as [untrusted data](/docs/safety). Adds the same hint line when the tab has moved to a page a routine handles. |
@@ -48,7 +49,8 @@ Your agent works in its own tab unless told otherwise. Everything it does with t
 | `note` | `click`, `type`, `select`, `form_input`, `screenshot` | Up to 80 characters shown on that element in an annotated screenshot. |
 | `pattern`, `only_errors`, `limit`, `clear` | `read_console_messages` | Only lines matching a regular expression, only errors, at most 500 lines, and forget them afterwards. |
 | `url_contains`, `limit`, `clear` | `read_network_requests` | Only requests whose address contains the text, at most 500, and forget them afterwards. |
-| `wait_seconds` | `handoff` | How long the call waits, 600 by default, 5 to 3000. When it runs out the card stays up, and the agent calls again to keep waiting. |
+| `wait_seconds` | `handoff`, `guide` | How long the call waits, 600 by default, 5 to 3000. When it runs out the card stays up, and the agent calls again to keep waiting. |
+| `steps` | `guide` | Up to 20, each with `text` and, to point at something, `ref`. Left out to keep waiting for a guide that is up. |
 | `idle_minutes` | `tabs_cleanup` | Only close tabs untouched for that long. |
 | `submit` | `type`, `type_secret` | Presses Enter after typing. |
 | `format` | `recording` | `webm` or `mp4`. |

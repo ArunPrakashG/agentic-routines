@@ -35,6 +35,8 @@ The loop: do the task with the browser tools. Drive the page with script: one ca
 
 When you reach a login, a one-time code, a payment or a bot check, call handoff with what you need the user to do: it waits until they give the tab back, with no model calls. Never try to get past a bot check or captcha yourself.
 
+When the user wants to be shown how to do something, or to do it with their own hands, call guide with the steps: the page points at each thing and says what to do there.
+
 A browser tool result can end by saying the steps you just did repeat ones already recorded. Take that as the answer to whether this task is worth keeping, and save it when it is done.
 
 Steps that repeat for each of several values or rows go in an each edit, and steps that only sometimes apply, such as a notice, go in an if edit. The extension checks every edit: a step that submits, publishes, pays or deletes keeps its pause, an address stays on the routine's own site, and an address cannot carry a per-session value.`;
@@ -932,6 +934,35 @@ export async function runMcp(o: { transport?: Transport; cli?: boolean } = {}): 
         if (h.waiting) return text(`Still with the user after ${wait} s, and the card is still up. Call handoff again to keep waiting, or ask them.`);
         if (!h.continued) return text('The hand-over was cancelled.');
         return text(`The user gave the tab back (${h.how}). Now at ${quote(`${h.title ?? ''}\n${h.url ?? ''}`)}. Read the page again before you act.`);
+      }),
+  );
+
+  server.registerTool(
+    'guide',
+    {
+      description:
+        'Show the person how to do something themselves, on the page: it dims around one thing at a time, with a card beside it that says what to do there. Use it when they ask to be shown or walked through something, or when they should do it with their own hands. Read the page first and give one step for each thing, in order, with its ref. A step on a button or a link goes on when they click it; any other goes on when they press Next. The tab is theirs until the end, so the call waits with no model calls, and what they type never reaches you. Steps can only point at what is on the page now: when a step leads to another page, end there, read the new page and call guide again with what comes next. If the wait runs out the guide stays up: call it again with no steps to keep waiting. New steps start it over.',
+      inputSchema: {
+        steps: z
+          .array(z.object({ text: z.string().min(1).max(240).describe('What to do here, in a sentence: "Open Billing to see your invoices."'), ref: z.string().optional().describe('What to point at, from read_page or find. Without one the card stands in the corner.') }))
+          .min(1)
+          .max(20)
+          .optional(),
+        tab_id: z.number().int().optional(),
+        wait_seconds: z.number().int().min(5).max(3000).optional().describe('How long this call waits, 600 by default'),
+      },
+    },
+    async (a) =>
+      guarded(async () => {
+        const wait = a.wait_seconds ?? 600;
+        const h = await bridge.call<{ continued: boolean; closed?: boolean; waiting?: boolean; step?: number; left?: 'stopped' | 'gone'; tab_id: number; url?: string; title?: string }>('browser.guide', { ...a, wait_seconds: wait }, (wait + 30) * 1000);
+        if (h.closed) return text(`The tab ${h.tab_id} was closed during the guide. Ask the user what they want to do.`);
+        if (h.waiting) return text(`The guide is still up after ${wait} s. Call guide again with no steps to keep waiting, or ask the user.`);
+        if (!h.continued) return text('The guide was cancelled.');
+        const now = `Now at ${quote(`${h.title ?? ''}\n${h.url ?? ''}`)}.`;
+        if (h.left === 'stopped') return text(`The user stopped the guide at step ${h.step}. Ask them how they want to go on. ${now}`);
+        if (h.left === 'gone') return text(`The guide ended at step ${h.step}: what it points at is not on the page now. ${now} Read the page, then call guide with what is left.`);
+        return text(`The user went through the guide to its end. ${now} Read the page to see what came of it.`);
       }),
   );
 

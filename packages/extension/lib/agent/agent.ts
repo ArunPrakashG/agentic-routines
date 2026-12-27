@@ -4,7 +4,7 @@ import { MAX_MARKS, type Mark } from '../replay/annotate';
 import type { How, Point } from '../page/dom';
 import { answerDialog, dialogNote, dialogOn, listenBeforeLeaving, whenLeaving, type OpenDialog } from '../page/dialogs';
 import { findInTab, landOn, readTab, textOfTab, toTab } from '../page/frames';
-import { handOver, handedTo } from '../page/handoff';
+import { guiding, handOver, handedTo } from '../page/handoff';
 import { perform } from '../page/input';
 import { consoleOf, networkOf, runScript } from '../page/logs';
 import * as llm from '../page/llm';
@@ -257,7 +257,7 @@ export async function challengeOn(tabId: number): Promise<string | undefined> {
 
 
 // All a read-only session may call. Anything added later stays refused until someone decides otherwise.
-const READ_ONLY = new Set(['browser.downloads', 'browser.download_get', 'browser.recording', 'browser.flight_recorder', 'browser.network_capture', 'browser.settings', 'browser.status', 'browser.tabs_cleanup', 'browser.tabs', 'browser.navigate', 'browser.read', 'browser.llm', 'browser.find', 'browser.text', 'browser.hover', 'browser.scroll', 'browser.wait', 'browser.resize', 'browser.console', 'browser.network', 'browser.close_tab', 'browser.screenshot', 'browser.handoff', 'browser.adopt', 'browser.session', 'browser.session_tabs', 'browser.session_end']);
+const READ_ONLY = new Set(['browser.downloads', 'browser.download_get', 'browser.recording', 'browser.flight_recorder', 'browser.network_capture', 'browser.settings', 'browser.status', 'browser.tabs_cleanup', 'browser.tabs', 'browser.navigate', 'browser.read', 'browser.llm', 'browser.find', 'browser.text', 'browser.hover', 'browser.scroll', 'browser.wait', 'browser.resize', 'browser.console', 'browser.network', 'browser.close_tab', 'browser.screenshot', 'browser.handoff', 'browser.guide', 'browser.adopt', 'browser.session', 'browser.session_tabs', 'browser.session_end']);
 
 export async function handle(method: string, p: any): Promise<unknown> {
   const source = agentName(p?.agent);
@@ -426,6 +426,29 @@ export async function handle(method: string, p: any): Promise<unknown> {
       await glow(tabId, 'run', WORKING_MS);
       const t = await browser.tabs.get(tabId);
       return { tab_id: tabId, url: t.url, title: unmark(t.title ?? '') };
+    }
+    case 'browser.guide': {
+      const given = (p.steps ?? []) as { text: string; ref?: string }[];
+      const up = handedTo(p?.session);
+      const again = up !== undefined && guiding(up) && (p.tab_id === undefined || p.tab_id === up);
+      if (!again && !given.length) throw new Error('No guide is up. Pass the steps to show.');
+      const tabId = again ? up : await agentTabId(p?.session, p.tab_id);
+      const steps = [];
+      for (const [i, s] of given.entries()) {
+        if (s.ref && frameOf(s.ref)) throw new Error(`Step ${i + 1}: ${s.ref} is inside a frame, and the guide cannot point in there. Leave the ref out and say in words where it is.`);
+        steps.push({ text: s.text, ...(s.ref ? { ref: s.ref, target: (await ask<{ loc: Locator }>(tabId, { t: 'describe', ref: s.ref })).loc } : {}) });
+      }
+      const reason = steps.map((s, i) => (steps.length > 1 ? `${i + 1}. ${s.text}` : s.text)).join(' ');
+      if (steps.length) {
+        // For a replay it is a hand-over: the person does these steps again.
+        await runs.record(source, { action: 'handoff', url: (await browser.tabs.get(tabId)).url ?? '', value: reason.slice(0, 300), ts: Date.now() }, p?.session);
+        await glow(tabId, 'off');
+      }
+      const h = await handOver(tabId, { reason, by: source, session: p?.session, waitMs: p.wait_seconds * 1000, ...(steps.length ? { guide: steps } : {}) });
+      if (h.closed) return { ...h, tab_id: tabId };
+      if (h.continued) await waitLoaded(tabId).catch(() => {});
+      const t = await browser.tabs.get(tabId).catch(() => undefined);
+      return { ...h, tab_id: tabId, url: t?.url, title: unmark(t?.title ?? '') };
     }
     case 'browser.handoff': {
       // Asking again while the person still has it picks up the same hand-over.

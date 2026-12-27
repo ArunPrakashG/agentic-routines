@@ -12,7 +12,7 @@ import * as replay from '../lib/replay/replay';
 import * as runs from '../lib/agent/runs';
 import { watchDialogs } from '../lib/page/dialogs';
 import { watchLogs } from '../lib/page/logs';
-import { fromCard, fromToolbar, handedOver, watchHandoffs } from '../lib/page/handoff';
+import { fromCard, fromGuide, fromToolbar, handedOver, watchHandoffs } from '../lib/page/handoff';
 import { videoPiece, watchCaptures } from '../lib/page/capture';
 import { policyOf } from '../lib/page/policy';
 import { handleRelay, watchRelay } from '../lib/page/relay';
@@ -553,6 +553,7 @@ export default defineBackground(() => {
     }
     if (typeof msg?.t === 'string' && msg.t.startsWith('rec.')) return;
     if (msg?.t === 'handoff.continue') return void fromCard(sender, msg.nonce);
+    if (msg?.t === 'guide.step' || msg?.t === 'guide.end') return void fromGuide(sender, msg);
     if (msg?.t === 'recording?') return void send(!!recording && sender.tab?.id === recording.tabId);
     if (msg?.t !== 'human' || !recording || sender.tab?.id !== recording.tabId) return;
     if (!sender.frameId) return void runs.record('You', msg.event);
