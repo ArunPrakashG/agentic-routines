@@ -108,23 +108,34 @@ function catchOpens(key: string, ms: number) {
 
   const patched = function (this: unknown, url?: unknown, name?: unknown, features?: unknown) {
     const how = String(features ?? '');
-    const to = url === undefined || url === '' ? undefined : address(url);
+    // Many pages open an empty tab first, so that the click still counts, and send it on a moment later.
+    const blank = url === undefined || url === null || /^(about:blank)?$/i.test(String(url).trim());
+    const to = blank ? 'about:blank' : address(url);
     // A sized window is usually a sign-in, which answers to the page that opened it. Only the browser can open that kind.
     if (!to || !isNew(String(name ?? '_blank')) || /(^|[,\s])(popup|width|height|innerwidth|innerheight|left|top|screenx|screeny)\b/i.test(how)) return native.apply(window, arguments as any);
     const id = ++ids;
-    tell({ id, url: to });
+    if (!blank) tell({ id, url: to });
+    // Nothing can send on an empty tab the page has no hold of, so there is nothing to open.
     if (/\bno(opener|referrer)\b/i.test(how)) return null;
     // A stand-in for the new tab: a page takes null for a blocked popup, and may send the tab on or close it.
     until = Math.max(until, Date.now() + 30_000);
     let closed = false;
+    // An empty tab the page writes into itself has to be the browser's own.
+    let real: Window | null | undefined;
+    const own = () => (real ??= native.call(window, 'about:blank', '_blank'));
     const go = (v: unknown) => {
+      if (closed) return;
       const u = address(v);
-      if (u && !closed) tell({ id, url: u });
+      if (u && !real) return tell({ id, url: u });
+      // A file the page made, say, which only a tab it opened can show.
+      const w = blank ? own() : undefined;
+      if (w) w.location.href = u ?? String(v);
     };
     const place = { get href() { return to; }, set href(v: unknown) { go(v); }, assign: go, replace: go, reload() {}, toString: () => to };
     return {
-      get closed() { return closed; },
-      close() { if (!closed) tell({ id, close: true }); closed = true; },
+      get closed() { return real ? real.closed : closed; },
+      close() { if (real) real.close(); else if (!closed) tell({ id, close: true }); closed = true; },
+      get document() { return blank && !closed ? own()?.document : undefined; },
       focus() {}, blur() {}, postMessage() {}, opener: window, name: String(name ?? ''),
       get location() { return place; },
       set location(v: unknown) { go(v); },

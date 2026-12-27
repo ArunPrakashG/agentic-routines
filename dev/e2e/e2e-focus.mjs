@@ -167,13 +167,23 @@ for (const where of ['behind another tab', 'in front in its window']) {
   await go(`dialogs.html?${q}3`);
   page = await read();
   await stays('its tab, sent on by the page', () => call('click', { ref: refFor(page, /“Open, then send on”/) }), async () => (await sleep(1000), (await targets()).some((x) => x.url.endsWith('?senton'))));
-  // A sized window has to be the browser's own, or a sign-in in it could not answer. It may take the person's window.
+  await go(`dialogs.html?${q}4`);
+  page = await read();
+  await stays('an empty tab, sent on by the page', () => call('click', { ref: refFor(page, /“Open empty, then send on”/) }), async () => (await sleep(1000), (await targets()).some((x) => x.url.endsWith('?fromempty'))));
+  // These have to be the browser's own, or the page could not fill them, and a sign-in in a sized window could not answer.
+  // They may take the person's window.
+  for (const [button, title] of [['Open empty, then write', 'written by the page'], ['Open empty, then a made file', 'made by the page']]) {
+    await toPerson();
+    await call('click', { ref: refFor(page, new RegExp(`“${button}”`)) });
+    await sleep(1200);
+    check((await targets()).some((x) => x.title === title), `${button}: the page fills its tab`);
+  }
   await toPerson();
   await call('click', { ref: refFor(page, /“Open a small window”/) });
   await sleep(1200);
   const small = (await targets()).find((x) => x.url.endsWith('?bywin'));
   check(small && (await cdp(small, 'Runtime.evaluate', { expression: '!!window.opener', returnByValue: true })).result.value, 'a small window can answer the page that opened it');
-  await inExtension("chrome.tabs.query({}).then((ts) => chrome.tabs.remove(ts.filter((t) => /byw|bytab|senton|popup/.test(t.url || '')).map((t) => t.id)))");
+  await inExtension("chrome.tabs.query({}).then((ts) => chrome.tabs.remove(ts.filter((t) => /byw|bytab|senton|popup|fromempty/.test(t.url || '') || /^(written|made) by the page$/.test(t.title || '')).map((t) => t.id)))");
 }
 
 console.log('\n— more');
