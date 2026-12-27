@@ -2,6 +2,7 @@ import * as native from '../agent/native';
 import { platform } from '../platform';
 import { handedOver } from './handoff';
 import { glideTo, paced } from './paced';
+import { behindAnother, openBehind } from './quiet';
 import { listed, notListed, policyOf } from './policy';
 import { refuseScript, scrub } from './secrets';
 import { agentTabId, closeOwnTab, glow, heldBy, isOwnTab, openTab, sessionTabs } from './tabs';
@@ -113,6 +114,41 @@ function keepAttached() {
   }, 30_000);
 }
 
+// What a press is in the protocol, and what ends it. One that never ends lets go by itself.
+const PRESS = /^(mousePressed|touchStart)$/;
+const RELEASE = /^(mouseReleased|touchEnd|touchCancel)$/;
+const HELD_MS = 5000;
+const held = new Map<number, (() => void)[]>();
+const queues = new Map<number, Promise<unknown>>();
+
+/** Before input from a script: it may not bring the browser in front of what the person is doing. */
+async function beforeInput(tabId: number, method: string, params: any) {
+  const tap = method === 'Input.synthesizeTapGesture';
+  const press = tap || PRESS.test(params?.type);
+  if (press || (method === 'Input.dispatchKeyEvent' && /down$/i.test(params?.type) && /^(Enter| )$/.test(params?.key))) await openBehind(tabId).catch(() => {});
+  if (!press) return;
+  const release = await behindAnother(tabId);
+  setTimeout(release, HELD_MS);
+  held.set(tabId, [...(held.get(tabId) ?? []), release]);
+}
+
+/** A client sends a press and its release without waiting for either, so they leave here in the order they came. */
+async function sendInput(tabId: number, child: string | undefined, method: string, params: any) {
+  const turn = (queues.get(tabId) ?? Promise.resolve()).then(async () => {
+    if (method === 'Input.dispatchMouseEvent' && params?.type === 'mouseMoved' && !child && paced()) await platform.cdp!(tabId, (send) => glideTo(tabId, send, params.x, params.y, params.modifiers)).catch(() => {});
+    await beforeInput(tabId, method, params).catch(() => {});
+    // Sent, and not waited for: the answer to one can take a frame.
+    return { sent: platform.sendTo!(tabId, child, method, params) };
+  });
+  queues.set(tabId, turn);
+  try {
+    return await (await turn).sent;
+  } finally {
+    if (method === 'Input.synthesizeTapGesture' || RELEASE.test(params?.type)) held.get(tabId)?.shift()?.();
+    if (queues.get(tabId) === turn) queues.delete(tabId);
+  }
+}
+
 function own(session: string, tabId: number) {
   const h = heldBy(tabId);
   if (relayed.get(tabId) !== session || (h && h.session !== session)) throw new Error(`Tab ${tabId} is not part of this session.`);
@@ -167,7 +203,7 @@ export async function handleRelay(method: string, p: any): Promise<unknown> {
         lastGlow = Date.now();
         void glow(tabId, 'run', 8000);
       }
-      if (p.method === 'Input.dispatchMouseEvent' && params?.type === 'mouseMoved' && !p.child && paced()) await platform.cdp!(tabId, (send) => glideTo(tabId, send, params.x, params.y, params.modifiers)).catch(() => {});
+      if (p.method.startsWith('Input.')) return scrub(await sendInput(tabId, p.child, p.method, params));
       return scrub(await platform.sendTo!(tabId, p.child, p.method, params));
     }
     case 'cdp.window': {

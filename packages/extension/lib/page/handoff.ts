@@ -1,3 +1,4 @@
+import { windowsTakeFocus } from './quiet';
 import { settings } from './settings';
 import { ask } from './tabs';
 
@@ -58,8 +59,12 @@ export function handOver(tabId: number, o: { reason: string; by: string; session
     if (settings().handoffNotifications) {
       void browser.notifications?.create(`handoff-${tabId}`, { type: 'basic', iconUrl: browser.runtime.getURL('/icon/128.png'), title: `${w.by} needs you`, message: w.reason }).catch(() => {});
     }
-    // They have to be able to see it. A flash, not a stolen window: they may be busy somewhere else.
-    void browser.tabs.update(tabId, { active: true }).then((t) => t && browser.windows.update(t.windowId, { drawAttention: true })).catch(() => {});
+    // They have to be able to see it. A flash, not a stolen window: they may be busy somewhere else. Where a flash would steal
+    // it, the notification is what tells them.
+    void browser.tabs
+      .update(tabId, { active: true })
+      .then(async (t) => t && !(await windowsTakeFocus()) && browser.windows.update(t.windowId, { drawAttention: true }))
+      .catch(() => {});
   }
   return Promise.race([w.done, new Promise<Handed>((res) => setTimeout(() => res({ continued: false, waiting: true }), o.waitMs))]);
 }

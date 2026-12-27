@@ -42,13 +42,15 @@ After a click the extension checks it reached the element. If something is drawn
 
 ### Behind your tabs
 
-A replay runs in the agent's own tab, opened behind what you are looking at, or in a window of its own when another agent is working. It does not switch your tab, take your focus or use your keyboard. A pause waits in the side panel and puts a badge on the toolbar icon; the page does not come forward. Input goes through the browser's debugging connection, so pages get it without being in front.
+A replay runs in the agent's own tab, opened behind what you are looking at, or in a window of its own when another agent is working. It does not take your focus or use your keyboard. A pause waits in the side panel and puts a badge on the toolbar icon; the page does not come forward. Input goes through the browser's debugging connection, so pages get it without being in front.
+
+On Linux a browser window asks for the keyboard whenever a page in it is pressed, opens a tab or shows a dialog, and tiling window managers such as Hyprland answer by switching you to it. So there the agent's tab steps behind another tab of its window for the length of a press, and tabs a page opens are opened behind it. If you are watching that window you see a short flicker. The one thing that can still come forward is a small window a page opens for itself, which is usually a sign-in.
 
 Some pages only finish drawing or loading in front. If a step does not match while its tab is behind another, the result says so, and the agent can ask you to bring it forward. The picture check needs the tab in front, so behind another tab the page structure and the element decide. In a browser without a debugging connection, input is less reliable behind another tab.
 
 ### Several agents at once
 
-Each agent session works in a tab of its own and holds it, so two agents never click in the same page. A lone agent works in the tab you are looking at. When a second one starts, it gets a window of its own rather than yours or the first agent's. A tab one agent holds is locked to the others: they get an error that names who has it, and `tabs` lists each tab's holder. A tab is let go when its agent disconnects, or after 15 minutes without a call. The same routine runs once at a time, so a second call waits for the first and gives up after two minutes (`AGENTIC_ROUTINES_LOCK_WAIT_MS` changes this), saying who has it. Pictures for the checks are taken one at a time, whichever session asks.
+Each agent session works in a tab of its own and holds it, so two agents never click in the same page. A lone agent works in the tab you are looking at. When a second one starts, it gets a window of its own rather than yours or the first agent's, or on Linux, where a new window would take your focus, a tab of its own. A tab one agent holds is locked to the others: they get an error that names who has it, and `tabs` lists each tab's holder. A tab is let go when its agent disconnects, or after 15 minutes without a call. The same routine runs once at a time, so a second call waits for the first and gives up after two minutes (`AGENTIC_ROUTINES_LOCK_WAIT_MS` changes this), saying who has it. Pictures for the checks are taken one at a time, whichever session asks.
 
 ### Several browser profiles
 

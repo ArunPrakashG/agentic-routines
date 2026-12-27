@@ -3,6 +3,7 @@ import { platform } from '../platform';
 import { dialogOn, unlessDialog } from './dialogs';
 import { cancelSession, handedOver, onHandoffChange } from './handoff';
 import { settings, watchSettings } from './settings';
+import { windowsTakeFocus } from './quiet';
 import { guardTab, listed, notListed, policyOf, unguardTab, wasRefused, watchPolicies } from './policy';
 import type { Send } from '../platform/types';
 
@@ -368,7 +369,8 @@ async function prune() {
 /**
  * The tab a session works in. `requested` picks one: it must not be held by another session.
  * With none, the session's own tab; else a new tab, which never takes over one the person has open. It sits in the
- * person's window when no other session has one, and in a window of its own when another agent is working.
+ * person's window when no other session has one, and in a window of its own when another agent is working. Where a new window
+ * would take the person away from what they are doing, it is a tab in their window every time.
  */
 export async function agentTabId(session: string = USER, requested?: number): Promise<number> {
   await prune();
@@ -397,7 +399,11 @@ export async function agentTabId(session: string = USER, requested?: number): Pr
   const own = tabOf.get(session);
   if (own !== undefined) return claim(session, own);
   const where = settings().tabsWhere;
-  if (where === 'window' || (where === 'auto' && holds.size === 0)) return claim(session, made(session, (await browser.tabs.create({ url: 'about:blank', active: false })).id!));
+  if (where === 'window' || (where === 'auto' && (holds.size === 0 || (await windowsTakeFocus())))) {
+    // With no window open there is nowhere to put a tab, and one has to open.
+    const t = await browser.tabs.create({ url: 'about:blank', active: false }).catch(() => undefined);
+    if (t?.id !== undefined) return claim(session, made(session, t.id));
+  }
   // A window for agents, kept while it is open. In auto mode someone else is working: not in the person's window or in the other agent's.
   if (where === 'separate' && agentWindow !== undefined) {
     const t = await browser.tabs.create({ url: 'about:blank', active: false, windowId: agentWindow }).catch(() => undefined);
@@ -493,6 +499,26 @@ const SPAWN_MS = 10_000;
 const cameFrom = new Map<number, number>();
 const spawned = new Map<number, number>();
 
+/** A page opened a tab. It belongs to the session that is working on that page. */
+export function noteSpawned(from: number, id: number, to?: string) {
+  const h = heldBy(from);
+  // A page held to a list opens nothing outside it, however long after the session last acted.
+  const hosts = h && policyOf(h.session)?.hosts;
+  if (hosts) {
+    void guardTab(id, policyOf(h.session));
+    if (to && to !== 'about:blank' && !listed(hosts, to)) {
+      popupRefused.set(h.session, notListed(to, hosts));
+      void browser.tabs.remove(id).catch(() => {});
+      return;
+    }
+  }
+  if (!h || (!isNamed(h.session) && LEASE_MS - (h.until - Date.now()) > SPAWN_MS)) return;
+  made(h.session, id);
+  keepNamed();
+  cameFrom.set(id, from);
+  spawned.set(from, id);
+}
+
 export function watchTabs() {
   onHandoffChange((tabId) => paint(tabId));
   watchPolicies();
@@ -522,24 +548,7 @@ export function watchTabs() {
     if (info.status) paint(tabId);
   });
   browser.tabs.onCreated.addListener((t) => {
-    if (t.id === undefined || t.openerTabId === undefined) return;
-    const h = heldBy(t.openerTabId);
-    // A page held to a list opens nothing outside it, however long after the session last acted.
-    const hosts = h && policyOf(h.session)?.hosts;
-    if (hosts) {
-      void guardTab(t.id, policyOf(h.session));
-      const to = t.pendingUrl ?? t.url;
-      if (to && to !== 'about:blank' && !listed(hosts, to)) {
-        popupRefused.set(h.session, notListed(to, hosts));
-        void browser.tabs.remove(t.id).catch(() => {});
-        return;
-      }
-    }
-    if (!h || (!isNamed(h.session) && LEASE_MS - (h.until - Date.now()) > SPAWN_MS)) return;
-    made(h.session, t.id);
-    keepNamed();
-    cameFrom.set(t.id, t.openerTabId);
-    spawned.set(t.openerTabId, t.id);
+    if (t.id !== undefined && t.openerTabId !== undefined) noteSpawned(t.openerTabId, t.id, t.pendingUrl ?? t.url);
   });
   // A popup's address can come after its tab, so it is checked again once the browser says where it goes.
   browser.webNavigation.onCreatedNavigationTarget.addListener((d) => {
