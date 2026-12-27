@@ -62,6 +62,8 @@ const BUILTIN = {
 const start = (id, fmt, key) => {
   if (fmt === T) return id === 'vibe' ? `# keep me\ntheme = "dark"\n\n[[${key}]]\nname = "other"\ncommand = "other"\n` : `# keep me\ntheme = "dark"\n\n[${key}.other]\ncommand = "other"\n`;
   if (fmt === Y) return `# keep me\ntheme: dark\n${key}:\n  other:\n    command: other\n`;
+  // Claude Code reads its file as strict JSON, refuses one with a comment, and moves "theme" to its settings.
+  if (id === 'claude') return `{\n  "note": "keep me",\n  "theme": "dark",\n  "${key}": { "other": { "command": "other" } }\n}\n`;
   return `{\n  // keep me\n  "theme": "dark",\n  "${key}": { "other": { "command": "other" } }\n}\n`;
 };
 const parse = (fmt, text) => (fmt === T ? toml(text) : fmt === Y ? yaml(text) : jsonc(text));
@@ -86,7 +88,7 @@ for (const [id, [rel, fmt, key]] of Object.entries({ ...CLIENTS, ...BUILTIN })) 
   const a = h.setup('--agent', id, '--no-exclusive');
   const text = h.get(rel);
   const box = text && servers(id, fmt, text, key);
-  check(a.status === 0 && has(box, SERVER, id) && has(box, 'other', id) && parse(fmt, text).theme === 'dark', `${id}: added next to what was there`);
+  check(a.status === 0 && has(box, SERVER, id) && has(box, 'other', id) && (id === 'claude' || parse(fmt, text).theme === 'dark'), `${id}: added next to what was there`);
   check(text.includes('keep me'), `${id}: comment kept`);
   const again = h.setup('--agent', id, '--no-exclusive');
   check(again.status === 0 && servers(id, fmt, h.get(rel), key) && (h.get(rel).match(new RegExp(SERVER, 'g')) ?? []).length === (text.match(new RegExp(SERVER, 'g')) ?? []).length, `${id}: running again adds nothing`);

@@ -281,7 +281,7 @@ function describeTest(r: RunResult): string {
   const trace = tw ? tw.text + warn(tw) : '';
   const where = r.final_url ? `\nThe tab ended at ${quote(r.final_url)}.` : '';
   const skipped = r.skipped ?? [];
-  const note = skipped.length ? `\nA test leaves out steps that submit, publish, pay or delete, and hand-overs (step ${skipped.join(', ')}). A real run does them, without asking.` : '';
+  const note = skipped.length ? `\nA test leaves out steps that submit, publish, pay or delete, and hand-overs (step ${skipped.join(', ')}). A real run does them without asking, except that a hand-over waits for the user.` : '';
   const looked = r.outcome ? (r.outcome.ok ? `\nThe page shows ${quote(r.outcome.wanted)}, as expected.` : '') : '';
   if (r.status === 'done' && r.outcome && !r.outcome.ok) return `Test failed: every step ran but the page does not show ${quote(r.outcome.wanted)}, which is what this routine says a finished run looks like. Either the steps did not do the task or the check is wrong. Look with read_page, then edit the draft.${note}\n${trace}${where}`;
   if (r.status === 'done') return `Test passed.${loopsNote(r)}${looked} ${r.steps_total - skipped.length} of ${r.steps_total} steps replayed on the live site with no model.${note}\n${trace}${where}\nIf this is what you expect, call routine_save.`;

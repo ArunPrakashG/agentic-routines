@@ -132,7 +132,7 @@ An agent's tabs normally belong to its server, and close when it stops. A named 
 | `session_use` | Work in one, by name. No name goes back to the server's own session |
 | `session_reset` | Close the tabs it opened, and keep its name and limits |
 | `session_delete` | Close them and forget it |
-| `session_allowlist` | See its limits or tighten them |
+| `session_allowlist` | See its limits or change them, wider or tighter |
 
 A session stays in the browser profile it started in. If that profile is closed the agent is told, and nothing moves to another one. Start a server in a session with `AGENTIC_ROUTINES_SESSION=<name>`.
 
