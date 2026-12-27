@@ -36,7 +36,7 @@ Prefer to install the Claude Code plugin yourself?
 By default other browser tools stay available, and the agent is only asked not to use them. To switch them off:
 
 ```bash
-npx agentic-routines setup --exclusive
+agentic-routines setup --exclusive
 ```
 
 In a terminal, `setup` asks once. Scripts never get the question.
@@ -51,13 +51,13 @@ In a terminal, `setup` asks once. Scripts never get the question.
 `setup` remembers which servers it turned off, in `agents.json` in the Agentic Routines folder, and turns on only those again. To go back:
 
 ```bash
-npx agentic-routines setup --no-exclusive
+agentic-routines setup --no-exclusive
 ```
 
 ## Check it
 
 ```bash
-npx agentic-routines doctor
+agentic-routines doctor
 ```
 
 For each agent it says whether the tool server, the guidance and exclusive mode are in place, and what to run if one is not. Exclusive mode off is not a fault.
@@ -65,7 +65,7 @@ For each agent it says whether the tool server, the guidance and exclusive mode 
 ## Take it all out
 
 ```bash
-npx agentic-routines setup --remove
+agentic-routines setup --remove
 ```
 
 This removes the tool server, the guidance blocks, the plugin and its hooks, any browser servers it switched off (turned back on), and the browser connection. Your saved routines stay where they are.

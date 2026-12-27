@@ -12,7 +12,7 @@ import { connected } from './tool.ts';
 import { HOST_NAME, paths } from '../paths.ts';
 import { historyDays, historyOn } from '../history.ts';
 
-// `npx agentic-routines doctor`: says what is connected and what to do about what is not.
+// `agentic-routines doctor`: says what is connected and what to do about what is not.
 
 function alive(pid: number) {
   try {
@@ -31,14 +31,14 @@ export async function runDoctor() {
 
   const host = join(paths.bin(), platform() === 'win32' ? 'host.bat' : 'host');
   if (existsSync(host)) ok('Host', 'installed');
-  else no('Host', 'not installed. Run: npx agentic-routines setup');
+  else no('Host', 'not installed. Run: agentic-routines setup');
 
   if (platform() !== 'win32') {
     for (const b of BROWSERS) {
       const dir = b.hosts[platform() as 'darwin' | 'linux'];
       if (!dir || !existsSync(join(H, b.profile[platform() as OS] ?? '/nonexistent'))) continue;
       if (existsSync(join(H, dir, `${HOST_NAME}.json`))) ok(b.name, 'connected to the host');
-      else no(b.name, 'found, but not connected. Run: npx agentic-routines setup');
+      else no(b.name, 'found, but not connected. Run: agentic-routines setup');
     }
   }
 
@@ -83,7 +83,6 @@ export async function runDoctor() {
   lines.push(`✓ ${'History'.padEnd(22)} ${historyOn() ? `on: ${historyDays().length} day(s) kept, see "agentic-routines history show"` : 'off. Turn on with: agentic-routines history on'}`);
   lines.push(`✓ ${'Debug log'.padEnd(22)} ${debugOn() ? 'on: see "agentic-routines logs"' : 'off. Turn on with: agentic-routines debug on'}`);
 
-  // An installed copy has its own command, and npx would fetch another copy.
-  console.log(lines.join('\n').replaceAll('npx agentic-routines', app ? 'agentic-routines' : 'npx agentic-routines'));
+  console.log(lines.join('\n'));
   process.exit(lines.some((l) => l.startsWith('✗')) ? 1 : 0);
 }

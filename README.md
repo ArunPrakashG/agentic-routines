@@ -47,17 +47,19 @@ Length decides whether it pays. A one-step lookup on GitHub used about 70% more 
 
 ## Install
 
-1. **Add the extension** from the store for your browser: Chrome, Edge or Firefox. Brave, Arc and Opera use the Chrome version. To build it yourself, see [Development](#development).
+1. **Add the extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/fnmcocjmifdfgeenaoadjcopjkflcnnc). Edge, Brave, Arc and Opera can use it too. For Firefox, or to build it yourself, see [Development](#development).
 2. **Connect your agents.** One command finds them and registers the native host with every browser it finds:
 
    ```bash
-   npx agentic-routines setup
+   curl -fsSL https://agenticroutines.arunprakashg.com/install | sh
    ```
 
-   Restart your agent afterwards, then check the connection with `npx agentic-routines doctor`. Use `pnpm dlx`, `bunx` or `yarn dlx` in place of `npx` if you prefer. `setup --dry-run` shows what it would write first.
+   On Windows, in PowerShell: `irm https://agenticroutines.arunprakashg.com/install.ps1 | iex`
+
+   Restart your agent afterwards, then check the connection with `agentic-routines doctor`. `setup --dry-run` shows what it would write first.
 3. **Make your first routine.** Ask your agent to do a task in the browser the way you normally would. Then ask it to save the run as a routine, or save it from the side panel. The next time you ask for the same thing, it calls the routine.
 
-**Want it running today?** The stores and the public npm package are not live yet. [Try it now](docs/guide/quickstart.md) uses a release or a build of this repository.
+**Want the newest version?** The store can be behind. [Try it now](docs/guide/quickstart.md) uses a release or a build of this repository.
 
 More in [Getting started](docs/guide/getting-started.md).
 
@@ -94,18 +96,18 @@ All of it is listed in [Agent tools](docs/guide/tools.md), and what protects you
 Keep a project's routines in its own repository so Git tracks them and the team shares them:
 
 ```bash
-npx agentic-routines project add deploy-staging   # copies it to .agentic-routines/routines/deploy-staging.md
+agentic-routines project add deploy-staging   # copies it to .agentic-routines/routines/deploy-staging.md
 git add .agentic-routines && git commit
 ```
 
-Anyone who starts an agent in that repository gets the routines listed, and `npx agentic-routines project` shows what is there. Each person installs a routine once, after reading its steps in the side panel, and again when the file changes. See [Project routines](docs/guide/project.md).
+Anyone who starts an agent in that repository gets the routines listed, and `agentic-routines project` shows what is there. Each person installs a routine once, after reading its steps in the side panel, and again when the file changes. See [Project routines](docs/guide/project.md).
 
 ## Routine repositories
 
 A Git repository can hold routines for other people. Put a `config.routine` file in its root that says what the repository is, what each routine is for and what an agent should keep in mind. Anyone can add the repository as a source:
 
 ```bash
-npx agentic-routines sources add github.com/owner/repository
+agentic-routines sources add github.com/owner/repository
 ```
 
 Routines from a repository are not reviewed by this project. The side panel shows every step before anything is installed. The file format is in [Routine repositories](docs/guide/repositories.md), and [Sharing and publishing](docs/guide/sharing.md) covers the directory.

@@ -12,7 +12,7 @@ import { HOST_NAME, LEGACY_HOST_NAME, paths } from '../paths.ts';
 import { claudeGuidance, claudeRemove, codexGuidance, codexRemove, copilotGuidance, copilotRemove, loc, onPath, opencodeGuidance, opencodeRemove, readState, save, type Line, type Mode } from './agents.ts';
 import { addClient, agentFlags, callingClient, CLIENTS, entryByHand, lastPicked, pickClients, rememberPicked, removeClient, tomlAdd, tomlDrop, type Client } from './clients.ts';
 
-// `npx agentic-routines setup`: register the native host with every browser found, add the MCP server to the agents
+// `agentic-routines setup`: register the native host with every browser found, add the MCP server to the agents
 // picked (or named with --agent, or all found with --yes), and tell each agent to use it. `--exclusive` also switches
 // the other browser tools off, `--remove` takes it all back out.
 
@@ -312,7 +312,7 @@ async function chooseClients(flags: ReturnType<typeof agentFlags>, cmd: string[]
   }
   // No terminal and nothing says which agent asked: touch no config, and say how to go on.
   console.log(`Nothing says which agent this is for, so no agent config was changed.\n\nAdd this to your agent's MCP settings:\n${entryByHand(cmd)}\n`);
-  if (found.length) console.log(`Or connect one you have:\n${found.map((c) => `  ${launcher() ? '' : 'npx '}agentic-routines setup --agent ${c.id}`).join('\n')}\n`);
+  if (found.length) console.log(`Or connect one you have:\n${found.map((c) => `  agentic-routines setup --agent ${c.id}`).join('\n')}\n`);
   return null;
 }
 

@@ -40,7 +40,7 @@ export const END = '<!-- agentic-routines:end -->';
 const BLOCK_RE = new RegExp(`${START}[\\s\\S]*?${END}\\n?`);
 
 export function guidanceBlock(): string {
-  return `${START}\n<!-- Written by "npx agentic-routines setup". It is replaced when you run setup again and removed by "setup --remove". -->\n${GUIDANCE}\n${END}\n`;
+  return `${START}\n<!-- Written by "agentic-routines setup". It is replaced when you run setup again and removed by "setup --remove". -->\n${GUIDANCE}\n${END}\n`;
 }
 
 /** Insert, replace or delete the marked block and leave the rest of the text as it was. */
@@ -233,7 +233,7 @@ export function claudeRemove(dry: boolean): Line[] {
 }
 
 function exclusiveLine(agent: string, on: boolean, how: string): Line {
-  return ok(`${agent} exclusive`, on ? `on: ${how}` : 'off (turn on with: npx agentic-routines setup --exclusive)');
+  return ok(`${agent} exclusive`, on ? `on: ${how}` : 'off (turn on with: agentic-routines setup --exclusive)');
 }
 
 // --- Codex: AGENTS.md block, and other browser servers switched off ---
@@ -364,7 +364,7 @@ function hasServer(file: string, pick: (conf: any) => any): boolean {
 export function agentStatus(): { ok: boolean; name: string; detail: string; optional?: boolean }[] {
   const lines: { ok: boolean; name: string; detail: string; optional?: boolean }[] = [];
   const state = readState();
-  const fix = 'Run: npx agentic-routines setup';
+  const fix = 'Run: agentic-routines setup';
   const guidance = (name: string, file: string) => {
     const s = blockState(read(file));
     if (s === 'current') lines.push({ ok: true, name: `${name} rules`, detail: tilde(file) });
@@ -374,7 +374,7 @@ export function agentStatus(): { ok: boolean; name: string; detail: string; opti
   const exclusive = (name: string, on: boolean | undefined, check?: () => string | null) => {
     const bad = on ? check?.() : null;
     if (bad) lines.push({ ok: false, name: `${name} exclusive`, detail: bad });
-    else lines.push({ ok: true, name: `${name} exclusive`, detail: on ? 'on: other browser tools are blocked' : 'off. Turn on with: npx agentic-routines setup --exclusive', optional: !on });
+    else lines.push({ ok: true, name: `${name} exclusive`, detail: on ? 'on: other browser tools are blocked' : 'off. Turn on with: agentic-routines setup --exclusive', optional: !on });
   };
 
   if (onPath('claude') || existsSync(loc.claudeJson())) {

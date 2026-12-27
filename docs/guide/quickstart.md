@@ -1,6 +1,6 @@
 # Try it now
 
-The store listings and the public npm package are not live yet, so this page gets you running from what is already public. It takes about five minutes. Pick one route.
+The Chrome Web Store has the extension, but it can be behind the latest release. The other stores and npm do not have it yet. This page gets you running from a release or a build. It takes about five minutes. Pick one route.
 
 ## Route 1: a release, no build
 
