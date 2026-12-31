@@ -12,9 +12,9 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^6.0.0",
-    "@fontsource/roboto": "^6.0.0",
-    "@fontsource/schibsted-grotesk": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/roboto": "^6.0.1",
+    "@fontsource/schibsted-grotesk": "^6.0.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {
