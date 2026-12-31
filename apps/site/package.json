@@ -10,8 +10,8 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^6.0.0",
-    "@fontsource/schibsted-grotesk": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/schibsted-grotesk": "^6.0.1",
     "astro": "^7.5.3",
     "marked": "^18.4.4"
   },

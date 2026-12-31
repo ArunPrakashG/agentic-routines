@@ -200,11 +200,11 @@ importers:
   apps/site:
     dependencies:
       '@fontsource/ibm-plex-mono':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/schibsted-grotesk':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -276,14 +276,14 @@ importers:
   packages/extension:
     dependencies:
       '@fontsource/ibm-plex-mono':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/roboto':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/schibsted-grotesk':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       preact:
         specifier: ^11.3.0
         version: 11.3.0
@@ -796,14 +796,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/ibm-plex-mono@6.0.0':
-    resolution: {integrity: sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw==}
+  '@fontsource/ibm-plex-mono@6.0.1':
+    resolution: {integrity: sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w==}
 
-  '@fontsource/roboto@6.0.0':
-    resolution: {integrity: sha512-uqV0HuNQAONFeDFZ/cxkoT4pC0ftETpTV9E5Gj2djuFqQFW+DCrIxpokx7z/vSMu9s5FubN2UOpFiVocUD/QhQ==}
+  '@fontsource/roboto@6.0.1':
+    resolution: {integrity: sha512-vdcvuq21Y9QqxGDDIbS/vMvTO/XtuaTmDawxeHVno6xX2gTKclNu6JFJZchD+PIgaja1Gh+LUezJVy9A0xLAZA==}
 
-  '@fontsource/schibsted-grotesk@6.0.0':
-    resolution: {integrity: sha512-6C0NIxhXmb8bsFETK4REkqKSOteNIgTINyznCq8oi3WsPcPGpAWJLHXj4GvbEUpsxVRQV1mX2M3N1BKhWK7CTA==}
+  '@fontsource/schibsted-grotesk@6.0.1':
+    resolution: {integrity: sha512-bIGzERLzYkkEE4wYLwReFr3SnRat/EAYhrukfKhLrYV9DjmOHumDkkuArSyXMoGlaWhM/2aKwYg6vyUmI1KL6w==}
 
   '@hono/node-server@2.2.0':
     resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
@@ -3979,11 +3979,11 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/ibm-plex-mono@6.0.0': {}
+  '@fontsource/ibm-plex-mono@6.0.1': {}
 
-  '@fontsource/roboto@6.0.0': {}
+  '@fontsource/roboto@6.0.1': {}
 
-  '@fontsource/schibsted-grotesk@6.0.0': {}
+  '@fontsource/schibsted-grotesk@6.0.1': {}
 
   '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
